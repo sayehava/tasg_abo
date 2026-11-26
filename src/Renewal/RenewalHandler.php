@@ -89,6 +89,7 @@ final class RenewalHandler {
 		}
 
 		if ( ! $charger ) {
+			$this->repository->count_renewal( (int) $row->id, false );
 			$this->fail( $row, null, 'Payment gateway cannot be charged again: ' . $row->gateway );
 			return;
 		}
@@ -106,6 +107,7 @@ final class RenewalHandler {
 			$order = $this->builder->build( $row );
 
 			if ( ! $order ) {
+				$this->repository->count_renewal( (int) $row->id, false );
 				$this->fail( $row, null, 'Renewal order could not be created.' );
 				return;
 			}
@@ -124,6 +126,13 @@ final class RenewalHandler {
 		}
 
 		Log::info( sprintf( 'Subscription #%d: charge for order #%d returned "%s" (%s).', (int) $row->id, $order->get_id(), $result['status'], $result['id'] ) );
+
+		// Counters for the subscription list. Stripe or PayPal not reachable is no failed payment.
+		if ( in_array( $result['status'], array( 'succeeded', 'processing' ), true ) ) {
+			$this->repository->count_renewal( (int) $row->id, true );
+		} elseif ( 'error' !== $result['status'] ) {
+			$this->repository->count_renewal( (int) $row->id, false );
+		}
 
 		switch ( $result['status'] ) {
 			case 'succeeded':
@@ -251,6 +260,7 @@ final class RenewalHandler {
 
 		if ( $tries >= self::MAX_TEMPORARY_ERRORS ) {
 			$this->clear_retry( $sub );
+			$this->repository->count_renewal( (int) $sub->id, false );
 			$this->declined( $sub, null, $message );
 			return;
 		}
