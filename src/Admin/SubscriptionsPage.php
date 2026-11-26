@@ -111,7 +111,7 @@ final class SubscriptionsPage {
 		$this->shipping_form( 'all', 'free', '', __( 'Apply to all active', 'tasg-abo' ) );
 
 		echo '<table class="widefat striped" style="margin-top:1em"><thead><tr>';
-		foreach ( array( 'ID', __( 'Customer', 'tasg-abo' ), __( 'Product', 'tasg-abo' ), __( 'Every', 'tasg-abo' ), __( 'Status', 'tasg-abo' ), __( 'Next payment (UTC)', 'tasg-abo' ), __( 'Payments', 'tasg-abo' ), __( 'Shipping', 'tasg-abo' ), '' ) as $head ) {
+		foreach ( array( 'ID', __( 'Customer', 'tasg-abo' ), __( 'Product', 'tasg-abo' ), __( 'Every', 'tasg-abo' ), __( 'Status', 'tasg-abo' ), __( 'Next payment (UTC)', 'tasg-abo' ), __( 'Payment method', 'tasg-abo' ), __( 'Payments', 'tasg-abo' ), __( 'Shipping', 'tasg-abo' ), '' ) as $head ) {
 			echo '<th>' . esc_html( $head ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
@@ -141,6 +141,13 @@ final class SubscriptionsPage {
 			}
 			echo '<td>' . esc_html( $row->status . ( ! empty( $row->is_test ) ? ' (test)' : '' ) . $term ) . '</td>';
 			echo '<td>' . esc_html( (string) $row->next_payment ) . '</td>';
+			// Provider, and the method the customer chose at checkout (card, Klarna and so on).
+			$gateway = (string) $row->gateway;
+			$first   = wc_get_order( (int) $row->origin_order_id );
+			$method  = $first ? $first->get_payment_method_title() : '';
+			echo '<td>' . esc_html( 0 === strpos( $gateway, 'stripe' ) ? 'Stripe' : ( false !== stripos( $gateway, 'paypal' ) || 0 === strpos( $gateway, 'ppcp' ) ? 'PayPal' : $gateway ) );
+			echo ( '' !== $method ? '<br><small>' . esc_html( $method ) . '</small>' : '' ) . '</td>';
+
 			// Paid: the first order (a subscription only starts once it is paid) and the renewals.
 			echo '<td><span style="color:#008a20">&#10004; ' . esc_html( sprintf( /* translators: %d: number of payments */ __( '%d paid', 'tasg-abo' ), 1 + (int) $row->renewals_ok ) ) . '</span><br>';
 			echo '<span style="color:' . ( (int) $row->renewals_failed > 0 ? '#b32d2e' : '#646970' ) . '">&#10008; ' . esc_html( sprintf( /* translators: %d: number of failed renewal tries */ __( '%d failed', 'tasg-abo' ), (int) $row->renewals_failed ) ) . '</span></td><td>';
