@@ -111,7 +111,7 @@ final class SubscriptionsPage {
 		$this->shipping_form( 'all', 'free', '', __( 'Apply to all active', 'tasg-abo' ) );
 
 		echo '<table class="widefat striped" style="margin-top:1em"><thead><tr>';
-		foreach ( array( 'ID', __( 'Customer', 'tasg-abo' ), __( 'Product', 'tasg-abo' ), __( 'Every', 'tasg-abo' ), __( 'Status', 'tasg-abo' ), __( 'Next payment (UTC)', 'tasg-abo' ), __( 'Shipping', 'tasg-abo' ), '' ) as $head ) {
+		foreach ( array( 'ID', __( 'Customer', 'tasg-abo' ), __( 'Product', 'tasg-abo' ), __( 'Every', 'tasg-abo' ), __( 'Status', 'tasg-abo' ), __( 'Next payment (UTC)', 'tasg-abo' ), __( 'Renewals', 'tasg-abo' ), __( 'Shipping', 'tasg-abo' ), '' ) as $head ) {
 			echo '<th>' . esc_html( $head ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
@@ -122,8 +122,9 @@ final class SubscriptionsPage {
 			$until   = $row->shipping_until ? gmdate( 'Y-m-d', strtotime( $row->shipping_until . ' UTC' ) ) : '';
 
 			echo '<tr><td>' . (int) $row->id . '</td>';
-			echo '<td>' . esc_html( $user ? $user->user_email : '' ) . '</td>';
-			echo '<td>' . esc_html( ( $product ? $product->get_name() : '' ) . ' x ' . (int) $row->quantity ) . '</td>';
+			$name = $user ? trim( $user->first_name . ' ' . $user->last_name ) : '';
+			echo '<td>' . ( '' !== $name ? esc_html( $name ) . '<br>' : '' ) . esc_html( $user ? $user->user_email : '' ) . '</td>';
+			echo '<td>' . esc_html( ( $product ? $product->get_name() : '' ) . ' x ' . (int) $row->quantity ) . ( '' !== (string) $row->plan_name ? '<br><small>' . esc_html( $row->plan_name ) . '</small>' : '' ) . '</td>';
 			echo '<td>' . esc_html( \TasgAbo\Plans\Period::row_label( $row ) ) . '</td>';
 			$term = '';
 			if ( ! empty( $row->term_ends ) ) {
@@ -139,7 +140,9 @@ final class SubscriptionsPage {
 				$term .= ' [payment declined, try ' . $retry['tries'] . ' of ' . count( \TasgAbo\Renewal\DeclineRetry::DAYS ) . ' on ' . wp_date( 'Y-m-d H:i', $retry['retry_at'] ) . ']';
 			}
 			echo '<td>' . esc_html( $row->status . ( ! empty( $row->is_test ) ? ' (test)' : '' ) . $term ) . '</td>';
-			echo '<td>' . esc_html( (string) $row->next_payment ) . '</td><td>';
+			echo '<td>' . esc_html( (string) $row->next_payment ) . '</td>';
+			echo '<td><span style="color:#008a20">&#10004; ' . esc_html( sprintf( /* translators: %d: number of paid renewals */ __( '%d paid', 'tasg-abo' ), (int) $row->renewals_ok ) ) . '</span><br>';
+			echo '<span style="color:' . ( (int) $row->renewals_failed > 0 ? '#b32d2e' : '#646970' ) . '">&#10008; ' . esc_html( sprintf( /* translators: %d: number of failed renewal tries */ __( '%d failed', 'tasg-abo' ), (int) $row->renewals_failed ) ) . '</span></td><td>';
 			$this->shipping_form( (string) (int) $row->id, (string) $row->shipping_mode, $until, __( 'Save', 'tasg-abo' ) );
 			echo '</td><td>';
 
