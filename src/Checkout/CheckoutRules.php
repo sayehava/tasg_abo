@@ -295,8 +295,8 @@ final class CheckoutRules {
 	/**
 	 * With Adaptive Pricing the Stripe plugin pays through a Stripe Checkout Session that it
 	 * creates when the checkout opens, and Stripe makes the payment from it. The save setting
-	 * must be in the session when it is created, Stripe cannot add it later. Customers cannot
-	 * untick saving for a subscription, so the optional save checkbox goes.
+	 * must be in the session when it is created, Stripe cannot add it later. The card is then
+	 * saved for renewals even if the customer leaves the save checkbox empty.
 	 *
 	 * @param array $request Checkout session request.
 	 */
@@ -311,12 +311,9 @@ final class CheckoutRules {
 			return $request;
 		}
 
+		// The save option of the Stripe plugin stays: its checkout script confirms with
+		// savePaymentMethod for logged-in customers, and Stripe refuses that without it.
 		$request['payment_intent_data']['setup_future_usage'] = 'off_session';
-		unset( $request['saved_payment_method_options']['payment_method_save'] );
-
-		if ( empty( $request['saved_payment_method_options'] ) ) {
-			unset( $request['saved_payment_method_options'] );
-		}
 
 		Log::info( sprintf( 'Stripe checkout session for a subscription cart: saving for renewals set (customer: %s).', ! empty( $request['customer'] ) ? 'yes' : 'new' ) );
 
