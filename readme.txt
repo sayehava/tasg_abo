@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.12.0
+Stable tag: 0.12.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,9 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.12.1 =
+* Renewal counts: renewals that were paid and refunded later count as paid when the past is counted.
 
 = 0.12.0 =
 * Subscriptions list: a Renewals column with the paid renewals and the failed renewal tries of each subscription, the customer name next to the email and the plan under the product. Paid renewals made before are counted from their orders; failed tries count from this version on (declined tries leave no order). Stripe or PayPal not reachable is not counted as failed.
