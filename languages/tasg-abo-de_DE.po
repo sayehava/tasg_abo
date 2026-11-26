@@ -1840,3 +1840,14 @@ msgstr "ja"
 #: src/Admin/RenewalTestPage.php
 msgid "no"
 msgstr "nein"
+
+msgid "Renewals"
+msgstr "Verlängerungen"
+
+#. translators: %d: number of paid renewals
+msgid "%d paid"
+msgstr "%d bezahlt"
+
+#. translators: %d: number of failed renewal tries
+msgid "%d failed"
+msgstr "%d fehlgeschlagen"
