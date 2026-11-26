@@ -92,7 +92,8 @@ final class Schema {
 				array(
 					'limit'      => -1,
 					'return'     => 'ids',
-					'status'     => wc_get_is_paid_statuses(),
+					// A renewal refunded later was still charged.
+					'status'     => array_merge( wc_get_is_paid_statuses(), array( 'refunded' ) ),
 					'meta_key'   => '_tasg_abo_renewal_of', // phpcs:ignore WordPress.DB.SlowDBQuery
 					'meta_value' => (int) $id, // phpcs:ignore WordPress.DB.SlowDBQuery
 				)
