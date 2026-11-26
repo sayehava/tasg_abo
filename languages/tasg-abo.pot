@@ -1840,3 +1840,14 @@ msgstr ""
 #: src/Admin/RenewalTestPage.php
 msgid "no"
 msgstr ""
+
+msgid "Renewals"
+msgstr ""
+
+#. translators: %d: number of paid renewals
+msgid "%d paid"
+msgstr ""
+
+#. translators: %d: number of failed renewal tries
+msgid "%d failed"
+msgstr ""
