@@ -28,6 +28,14 @@ final class Repository {
 		$wpdb->update( Schema::table(), $data, array( 'id' => $id ) );
 	}
 
+	/** One more paid or failed renewal for the subscription list. */
+	public function count_renewal( int $id, bool $paid ): void {
+		global $wpdb;
+
+		$column = $paid ? 'renewals_ok' : 'renewals_failed';
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . Schema::table() . " SET {$column} = {$column} + 1 WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+	}
+
 	public function find( int $id ): ?object {
 		global $wpdb;
 
