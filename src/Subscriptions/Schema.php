@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Schema {
 
-	private const VERSION = '9';
+	private const VERSION = '10';
 
 	public static function table(): string {
 		global $wpdb;
@@ -63,6 +63,8 @@ final class Schema {
 			pause_reminders tinyint(3) unsigned NOT NULL DEFAULT 0,
 			pause_until datetime DEFAULT NULL,
 			reminder_sent tinyint(1) NOT NULL DEFAULT 0,
+			renewals_ok int(11) unsigned NOT NULL DEFAULT 0,
+			renewals_failed int(11) unsigned NOT NULL DEFAULT 0,
 			cancel_key varchar(64) NOT NULL,
 			created datetime NOT NULL,
 			PRIMARY KEY  (id),
@@ -72,6 +74,31 @@ final class Schema {
 		) {$charset};"
 		);
 
+		// Renewal counters came with version 10: paid renewals so far are counted from their
+		// orders. Declined tries left no order, so failures start counting from here.
+		$old = (int) get_option( 'tasg_abo_db_version', 0 );
+		if ( $old > 0 && $old < 10 ) {
+			self::count_past_renewals();
+		}
+
 		update_option( 'tasg_abo_db_version', self::VERSION );
+	}
+
+	private static function count_past_renewals(): void {
+		global $wpdb;
+
+		foreach ( (array) $wpdb->get_col( 'SELECT id FROM ' . self::table() ) as $id ) {
+			$orders = wc_get_orders(
+				array(
+					'limit'      => -1,
+					'return'     => 'ids',
+					'status'     => wc_get_is_paid_statuses(),
+					'meta_key'   => '_tasg_abo_renewal_of', // phpcs:ignore WordPress.DB.SlowDBQuery
+					'meta_value' => (int) $id, // phpcs:ignore WordPress.DB.SlowDBQuery
+				)
+			);
+
+			$wpdb->update( self::table(), array( 'renewals_ok' => count( $orders ) ), array( 'id' => (int) $id ) );
+		}
 	}
 }
