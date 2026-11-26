@@ -111,7 +111,7 @@ final class SubscriptionsPage {
 		$this->shipping_form( 'all', 'free', '', __( 'Apply to all active', 'tasg-abo' ) );
 
 		echo '<table class="widefat striped" style="margin-top:1em"><thead><tr>';
-		foreach ( array( 'ID', __( 'Customer', 'tasg-abo' ), __( 'Product', 'tasg-abo' ), __( 'Every', 'tasg-abo' ), __( 'Status', 'tasg-abo' ), __( 'Next payment (UTC)', 'tasg-abo' ), __( 'Renewals', 'tasg-abo' ), __( 'Shipping', 'tasg-abo' ), '' ) as $head ) {
+		foreach ( array( 'ID', __( 'Customer', 'tasg-abo' ), __( 'Product', 'tasg-abo' ), __( 'Every', 'tasg-abo' ), __( 'Status', 'tasg-abo' ), __( 'Next payment (UTC)', 'tasg-abo' ), __( 'Payments', 'tasg-abo' ), __( 'Shipping', 'tasg-abo' ), '' ) as $head ) {
 			echo '<th>' . esc_html( $head ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
@@ -141,7 +141,8 @@ final class SubscriptionsPage {
 			}
 			echo '<td>' . esc_html( $row->status . ( ! empty( $row->is_test ) ? ' (test)' : '' ) . $term ) . '</td>';
 			echo '<td>' . esc_html( (string) $row->next_payment ) . '</td>';
-			echo '<td><span style="color:#008a20">&#10004; ' . esc_html( sprintf( /* translators: %d: number of paid renewals */ __( '%d paid', 'tasg-abo' ), (int) $row->renewals_ok ) ) . '</span><br>';
+			// Paid: the first order (a subscription only starts once it is paid) and the renewals.
+			echo '<td><span style="color:#008a20">&#10004; ' . esc_html( sprintf( /* translators: %d: number of payments */ __( '%d paid', 'tasg-abo' ), 1 + (int) $row->renewals_ok ) ) . '</span><br>';
 			echo '<span style="color:' . ( (int) $row->renewals_failed > 0 ? '#b32d2e' : '#646970' ) . '">&#10008; ' . esc_html( sprintf( /* translators: %d: number of failed renewal tries */ __( '%d failed', 'tasg-abo' ), (int) $row->renewals_failed ) ) . '</span></td><td>';
 			$this->shipping_form( (string) (int) $row->id, (string) $row->shipping_mode, $until, __( 'Save', 'tasg-abo' ) );
 			echo '</td><td>';
