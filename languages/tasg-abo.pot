@@ -1841,10 +1841,10 @@ msgstr ""
 msgid "no"
 msgstr ""
 
-msgid "Renewals"
+msgid "Payments"
 msgstr ""
 
-#. translators: %d: number of paid renewals
+#. translators: %d: number of payments
 msgid "%d paid"
 msgstr ""
 
