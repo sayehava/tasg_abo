@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.12.2
+Stable tag: 0.12.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,9 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.12.3 =
+* Subscriptions list: Payment method column (Stripe or PayPal, with the method chosen at checkout).
 
 = 0.12.2 =
 * Subscriptions list: the column is now Payments and counts the first order too (paid = first order + paid renewals).
