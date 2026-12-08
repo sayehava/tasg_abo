@@ -1851,3 +1851,24 @@ msgstr ""
 #. translators: %d: number of failed renewal tries
 msgid "%d failed"
 msgstr ""
+
+msgid "Coupons"
+msgstr ""
+
+msgid "Not allowed"
+msgstr ""
+
+msgid "Allowed"
+msgstr ""
+
+msgid "No coupons"
+msgstr ""
+
+msgid "Coupons do not work on this plan"
+msgstr ""
+
+msgid "The plan discount cannot be combined with a coupon. A customer who enters a coupon with this plan in the cart is told so, and a coupon already in the cart is removed. Applies at once, also to carts that are already filled."
+msgstr ""
+
+msgid "Coupons cannot be combined with the plan discount of your subscription."
+msgstr ""
