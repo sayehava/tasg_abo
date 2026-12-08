@@ -24,6 +24,8 @@ final class Plan {
 	public $default          = false;
 	/** Free shipping on the first order and every renewal, alone or together with a discount. */
 	public $free_shipping    = false;
+	/** Coupons do not work on this plan, its discount is not combined with a coupon. */
+	public $no_coupons       = false;
 
 	public static function from_array( array $data ): Plan {
 		$plan                   = new self();
@@ -38,6 +40,7 @@ final class Plan {
 		$plan->active           = ! isset( $data['active'] ) || ! empty( $data['active'] );
 		$plan->default          = ! empty( $data['default'] );
 		$plan->free_shipping    = ! empty( $data['free_shipping'] );
+		$plan->no_coupons       = ! empty( $data['no_coupons'] );
 
 		return $plan;
 	}
@@ -55,6 +58,7 @@ final class Plan {
 			'active'           => $this->active,
 			'default'          => $this->default,
 			'free_shipping'    => $this->free_shipping,
+			'no_coupons'       => $this->no_coupons,
 		);
 	}
 
