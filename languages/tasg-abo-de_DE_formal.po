@@ -1851,3 +1851,24 @@ msgstr "%d bezahlt"
 #. translators: %d: number of failed renewal tries
 msgid "%d failed"
 msgstr "%d fehlgeschlagen"
+
+msgid "Coupons"
+msgstr "Gutscheine"
+
+msgid "Not allowed"
+msgstr "Nicht erlaubt"
+
+msgid "Allowed"
+msgstr "Erlaubt"
+
+msgid "No coupons"
+msgstr "Keine Gutscheine"
+
+msgid "Coupons do not work on this plan"
+msgstr "Gutscheine funktionieren bei diesem Plan nicht"
+
+msgid "The plan discount cannot be combined with a coupon. A customer who enters a coupon with this plan in the cart is told so, and a coupon already in the cart is removed. Applies at once, also to carts that are already filled."
+msgstr "Der Planrabatt kann nicht mit einem Gutschein kombiniert werden. Wer mit diesem Plan im Warenkorb einen Gutschein eingibt, erhält einen Hinweis, und ein Gutschein, der schon im Warenkorb ist, wird entfernt. Gilt sofort, auch für Warenkörbe, die schon gefüllt sind."
+
+msgid "Coupons cannot be combined with the plan discount of your subscription."
+msgstr "Gutscheine können nicht mit dem Planrabatt Ihres Abos kombiniert werden."
