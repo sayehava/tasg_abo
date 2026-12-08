@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.12.3
+Stable tag: 0.13.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,9 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.13.0 =
+* Plans: new option No coupons. Coupons do not work on such a plan, the customer is told that coupons cannot be combined with the plan discount.
 
 = 0.12.3 =
 * Subscriptions list: Payment method column (Stripe or PayPal, with the method chosen at checkout).
