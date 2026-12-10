@@ -116,6 +116,15 @@ final class ProductToggle {
 	}
 
 	/**
+	 * Subscription price per piece and per unit for one plan, empty without the data.
+	 */
+	private function unit_line( \WC_Product $product, int $plan_id ): string {
+		$line = AboUnitPrices::line( $product, Pricing::subscriber_price( $product, $plan_id ) );
+
+		return '' !== $line ? '<div class="tasg-abo-panel-unit">' . esc_html( $line ) . '</div>' : '';
+	}
+
+	/**
 	 * Shown under the plan text when the plan includes free shipping.
 	 */
 	private function shipping_note( Plan $plan ): string {
@@ -147,6 +156,8 @@ final class ProductToggle {
 			. '.tasg-abo-panel .tasg-abo-text{margin-top:10px;font-size:13.5px}'
 			. '.tasg-abo-panel .tasg-abo-text[hidden]{display:none}'
 			. '.tasg-abo-panel-note{display:inline-block;margin:8px 6px 0 0;padding:3px 10px;border-radius:999px;background:' . $soft . ';font-weight:700;font-size:12.5px}'
+			. '.tasg-abo-panel-plan{font-size:13.5px;padding:3px 10px;border-radius:6px;background:' . $soft . '}'
+			. '.tasg-abo-panel-unit{margin-top:6px;font-weight:700;font-size:13px}'
 			. '.tasg-abo-panel-test{display:block;margin-top:8px;font-size:12px;opacity:.85}'
 			. '</style>';
 	}
@@ -172,22 +183,32 @@ final class ProductToggle {
 		echo '<div class="tasg-abo-panel-row">';
 		echo '<label><input type="checkbox" name="tasg_abo_subscribe" value="1"> <strong>' . esc_html__( 'Subscribe and save', 'tasg-abo' ) . '</strong></label>';
 
-		echo '<select name="tasg_abo_plan" aria-label="' . esc_attr__( 'Plan', 'tasg-abo' ) . '">';
+		$names = array();
 		foreach ( $plans as $id => $plan ) {
-			$price = html_entity_decode( wp_strip_all_tags( wc_price( Pricing::subscriber_price( $product, (int) $id ) ) ), ENT_QUOTES, 'UTF-8' );
-			$label = $plan->display_name();
-			$name  = '' !== $label ? $label . ' (' . $plan->period_label() . ')' : $plan->period_label();
-
-			echo '<option value="' . esc_attr( (string) $id ) . '"' . selected( (int) $id === $default_id, true, false ) . '>' . esc_html( $name . ': ' . $price ) . '</option>';
+			$price        = html_entity_decode( wp_strip_all_tags( wc_price( Pricing::subscriber_price( $product, (int) $id ) ) ), ENT_QUOTES, 'UTF-8' );
+			$label        = $plan->display_name();
+			$names[ $id ] = ( '' !== $label ? $label . ' (' . $plan->period_label() . ')' : $plan->period_label() ) . ': ' . $price;
 		}
-		echo '</select></div>';
+
+		// One plan needs no choice: its name is shown and the plan is sent along hidden.
+		if ( 1 === count( $plans ) ) {
+			echo '<span class="tasg-abo-panel-plan">' . esc_html( (string) reset( $names ) ) . '</span>';
+			echo '<input type="hidden" name="tasg_abo_plan" value="' . esc_attr( (string) $default_id ) . '">';
+		} else {
+			echo '<select name="tasg_abo_plan" aria-label="' . esc_attr__( 'Plan', 'tasg-abo' ) . '">';
+			foreach ( $names as $id => $name ) {
+				echo '<option value="' . esc_attr( (string) $id ) . '"' . selected( (int) $id === $default_id, true, false ) . '>' . esc_html( $name ) . '</option>';
+			}
+			echo '</select>';
+		}
+		echo '</div>';
 
 		if ( Settings::admin_only() ) {
 			echo '<small class="tasg-abo-panel-test">' . esc_html__( 'Test phase: only shop managers can see this option.', 'tasg-abo' ) . '</small>';
 		}
 
 		foreach ( $plans as $id => $plan ) {
-			echo '<div class="tasg-abo-text" data-plan="' . esc_attr( (string) $id ) . '"' . ( (int) $id === $default_id ? '' : ' hidden' ) . '><div>' . $this->text( $product, $plan ) . '</div>' . $this->term_note( $plan ) . $this->shipping_note( $plan ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<div class="tasg-abo-text" data-plan="' . esc_attr( (string) $id ) . '"' . ( (int) $id === $default_id ? '' : ' hidden' ) . '><div>' . $this->text( $product, $plan ) . '</div>' . $this->unit_line( $product, (int) $id ) . $this->term_note( $plan ) . $this->shipping_note( $plan ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 
 		echo '</div>';
