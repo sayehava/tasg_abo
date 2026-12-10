@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.14.0
+Stable tag: 0.14.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,9 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.14.1 =
+* Product page: badge and subscribe controls form one panel in the badge colours, with the badge text as its title.
 
 = 0.14.0 =
 * Subscription badge: products that offer a subscription show a badge like "Cheaper with a subscription -10 %" in the shop and on the product page, in the place and style of the sale badge. Text and colours are set in the settings.
