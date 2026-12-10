@@ -8,6 +8,7 @@
  *   _tasg_abo_default_plan    plan id preselected for this product, 0 = use the global default
  *   _tasg_abo_discount_type   percent|fixed
  *   _tasg_abo_discount_value  default discount, 0 or empty means none
+ *   _tasg_abo_pieces          pieces per pack (capsules), for the price per piece
  *
  * @package TasgAbo
  */
@@ -62,6 +63,23 @@ final class ProductSettings {
 				'description' => __( 'Taken off the price of every subscription order. Leave empty for no discount. A plan below can have its own discount.', 'tasg-abo' ),
 				'desc_tip'    => true,
 				'data_type'   => 'price',
+			)
+		);
+
+		$fallback = $product ? \TasgAbo\Frontend\AboUnitPrices::pieces( $product ) : 0;
+
+		woocommerce_wp_text_input(
+			array(
+				'id'                => '_tasg_abo_pieces',
+				'label'             => __( 'Pieces per pack', 'tasg-abo' ),
+				'description'       => __( 'Number of capsules (or other pieces) in one pack, for the subscription price per piece. Leave empty to take the number at the start of the loop text, for example "180 Kapseln".', 'tasg-abo' ),
+				'desc_tip'          => true,
+				'type'              => 'number',
+				'placeholder'       => $fallback > 0 ? (string) $fallback : '',
+				'custom_attributes' => array(
+					'min'  => '1',
+					'step' => '1',
+				),
 			)
 		);
 
@@ -144,6 +162,10 @@ final class ProductSettings {
 		$box_text = isset( $_POST['_tasg_abo_box_text'] ) ? wp_kses_post( wp_unslash( $_POST['_tasg_abo_box_text'] ) ) : '';
 		$product->update_meta_data( '_tasg_abo_box_text', trim( $box_text ) );
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$pieces = isset( $_POST['_tasg_abo_pieces'] ) ? absint( wp_unslash( $_POST['_tasg_abo_pieces'] ) ) : 0;
+		$product->update_meta_data( '_tasg_abo_pieces', $pieces > 0 ? $pieces : '' );
+
 		$product->update_meta_data( '_tasg_abo_enabled', $enabled );
 		$product->update_meta_data( '_tasg_abo_default_plan', $default );
 		$product->update_meta_data( '_tasg_abo_plans', $plans );
@@ -180,7 +202,7 @@ final class ProductSettings {
 
 		$running      = true;
 		$translations = (array) apply_filters( 'wpml_get_element_translations', array(), $trid, 'post_product' );
-		$keys         = array( '_tasg_abo_enabled', '_tasg_abo_plans', '_tasg_abo_default_plan', '_tasg_abo_discount_type', '_tasg_abo_discount_value' );
+		$keys         = array( '_tasg_abo_enabled', '_tasg_abo_plans', '_tasg_abo_default_plan', '_tasg_abo_discount_type', '_tasg_abo_discount_value', '_tasg_abo_pieces' );
 
 		foreach ( $translations as $translation ) {
 			$target_id = isset( $translation->element_id ) ? (int) $translation->element_id : 0;
