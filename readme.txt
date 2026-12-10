@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.15.1
+Stable tag: 0.15.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,9 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.15.2 =
+* Unit price line also shows the subscription price per day ({day_price}, from "Reicht für (Tage)").
 
 = 0.15.1 =
 * Unit price line centred in the shop, the price per unit no longer breaks in two lines.
