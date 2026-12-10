@@ -1896,3 +1896,27 @@ msgstr "Hintergrund"
 #: src/Admin/SettingsPage.php
 msgid "Shown in the shop and on the product page, in the same place and style as the sale badge. {percent} is the saving of the subscription, for example \"-10 %\", or \"up to -15 %\" when the plans save different amounts. Without a saving there is no badge. Leave the text empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo)."
 msgstr "Erscheint im Shop und auf der Produktseite, an derselben Stelle und im selben Stil wie das Aktionslabel. {percent} ist die Ersparnis im Abo, zum Beispiel \"-10 %\", oder \"bis zu -15 %\", wenn die Pläne unterschiedlich viel sparen. Ohne Ersparnis gibt es kein Label. Leer lassen für den Standardtext. Mit WPML übersetzen Sie ihn unter WPML > String Translation (Kontext Tasg Abo)."
+
+#: src/Frontend/AboUnitPrices.php
+msgid "from %s"
+msgstr "ab %s"
+
+#: src/Settings.php
+msgid "With a subscription: {piece_price} per capsule · {unit_price}"
+msgstr "Im Abo: {piece_price} pro Kapsel · {unit_price}"
+
+#: src/Admin/SettingsPage.php
+msgid "Subscription price per piece"
+msgstr "Abo-Preis pro Stück"
+
+#: src/Admin/SettingsPage.php
+msgid "A short line in the shop under the cost per day and in the subscribe panel of the product page. {piece_price} is the subscription price of one piece (from \"Pieces per pack\" on the product, else from the number at the start of the loop text, for example \"180 Kapseln\"), {unit_price} the subscription price per unit from the Germanized product units, for example \"392,14 € / kg\". Parts are separated by \"·\", a part without a value is left out. Leave empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo)."
+msgstr "Eine kurze Zeile im Shop unter den Kosten pro Tag und im Abo-Kasten der Produktseite. {piece_price} ist der Abo-Preis für ein Stück (aus \"Stück pro Packung\" am Produkt, sonst aus der Zahl am Anfang des Loop-Textes, zum Beispiel \"180 Kapseln\"), {unit_price} der Abo-Preis pro Einheit aus den Germanized-Produkteinheiten, zum Beispiel \"392,14 € / kg\". Teile werden mit \"·\" getrennt, ein Teil ohne Wert entfällt. Leer lassen für den Standardtext. Mit WPML übersetzen Sie ihn unter WPML > String Translation (Kontext Tasg Abo)."
+
+#: src/Admin/ProductSettings.php
+msgid "Pieces per pack"
+msgstr "Stück pro Packung"
+
+#: src/Admin/ProductSettings.php
+msgid "Number of capsules (or other pieces) in one pack, for the subscription price per piece. Leave empty to take the number at the start of the loop text, for example \"180 Kapseln\"."
+msgstr "Anzahl der Kapseln (oder anderer Stücke) in einer Packung, für den Abo-Preis pro Stück. Leer lassen, um die Zahl am Anfang des Loop-Textes zu verwenden, zum Beispiel \"180 Kapseln\"."
