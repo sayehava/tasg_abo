@@ -36,6 +36,7 @@ final class Settings {
 	public const ABO_LABEL_TEXT      = 'tasg_abo_label_text';
 	public const ABO_LABEL_BG        = 'tasg_abo_label_bg';
 	public const ABO_LABEL_FG        = 'tasg_abo_label_fg';
+	public const ABO_UNIT_LINE       = 'tasg_abo_unit_line';
 
 	/**
 	 * What customers may do themselves. Option name and default per action.
@@ -297,6 +298,25 @@ final class Settings {
 
 	public static function abo_label_fg(): string {
 		return sanitize_hex_color( (string) get_option( self::ABO_LABEL_FG, '' ) ) ?: '#ffffff';
+	}
+
+	public static function abo_unit_line_raw(): string {
+		return trim( (string) get_option( self::ABO_UNIT_LINE, '' ) );
+	}
+
+	/**
+	 * Text of the line with the subscription price per piece and per unit, as the owner
+	 * wrote it (WPML String Translation, context Tasg Abo), or the default.
+	 * Placeholders: {piece_price} {unit_price}. Parts are separated by "·".
+	 */
+	public static function abo_unit_line_text(): string {
+		$text = self::abo_unit_line_raw();
+
+		if ( '' === $text ) {
+			return __( 'With a subscription: {piece_price} per capsule · {unit_price}', 'tasg-abo' );
+		}
+
+		return (string) apply_filters( 'wpml_translate_single_string', $text, 'Tasg Abo', 'abo-unit-line' );
 	}
 
 	/**
