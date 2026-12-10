@@ -112,14 +112,43 @@ final class ProductToggle {
 		}
 
 		/* translators: %s: length of the minimum term, for example "3 months" */
-		return '<br><strong>' . esc_html( sprintf( __( 'Minimum term: %s.', 'tasg-abo' ), $plan->term_label() ) ) . '</strong>';
+		return '<span class="tasg-abo-panel-note">' . esc_html( sprintf( __( 'Minimum term: %s.', 'tasg-abo' ), $plan->term_label() ) ) . '</span>';
 	}
 
 	/**
 	 * Shown under the plan text when the plan includes free shipping.
 	 */
 	private function shipping_note( Plan $plan ): string {
-		return $plan->free_shipping ? '<br><strong>' . esc_html__( 'Free shipping included.', 'tasg-abo' ) . '</strong>' : '';
+		return $plan->free_shipping ? '<span class="tasg-abo-panel-note">' . esc_html__( 'Free shipping included.', 'tasg-abo' ) . '</span>' : '';
+	}
+
+	/**
+	 * The panel look. Colours come from the badge settings through CSS variables, and
+	 * the text colour is forced, so theme styles for labels and paragraphs do not win.
+	 */
+	private function css(): void {
+		static $printed = false;
+
+		if ( $printed ) {
+			return;
+		}
+
+		$printed = true;
+		$soft    = 'color-mix(in srgb,var(--tasg-abo-fg) 18%,transparent)';
+		echo '<style>'
+			. '.tasg-abo-panel{background:var(--tasg-abo-bg);border-radius:10px;padding:14px 16px;margin:8px 0 14px;font-size:14px;line-height:1.4;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.12)}'
+			. '.tasg-abo-panel,.tasg-abo-panel *{color:var(--tasg-abo-fg)!important}'
+			. '.tasg-abo-panel-title{font-size:17px;font-weight:700;margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid ' . $soft . '}'
+			. '.tasg-abo-panel-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}'
+			. '.tasg-abo-panel-row label{margin:0;display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;font-size:15px}'
+			. '.tasg-abo-panel input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--tasg-abo-fg)}'
+			. '.tasg-abo-panel select{width:auto!important;max-width:100%;flex:0 1 auto;height:auto!important;min-height:0!important;margin:0!important;padding:4px 26px 4px 10px!important;font-size:13px!important;line-height:1.3!important;background-color:' . $soft . '!important;border:1px solid color-mix(in srgb,var(--tasg-abo-fg) 50%,transparent)!important;border-radius:6px!important}'
+			. '.tasg-abo-panel select option{color:#222!important;background:#fff}'
+			. '.tasg-abo-panel .tasg-abo-text{margin-top:10px;font-size:13.5px}'
+			. '.tasg-abo-panel .tasg-abo-text[hidden]{display:none}'
+			. '.tasg-abo-panel-note{display:inline-block;margin:8px 6px 0 0;padding:3px 10px;border-radius:999px;background:' . $soft . ';font-weight:700;font-size:12.5px}'
+			. '.tasg-abo-panel-test{display:block;margin-top:8px;font-size:12px;opacity:.85}'
+			. '</style>';
 	}
 
 	public function render(): void {
@@ -131,12 +160,19 @@ final class ProductToggle {
 
 		$plans      = Pricing::plans( $product );
 		$default_id = Pricing::default_plan_id( $plans, $product );
+		$title      = AboLabel::text( $product );
 
-		echo '<div class="tasg-abo-toggle" style="margin:6px 0 8px;font-size:14px;line-height:1.35;text-align:left">';
-		echo '<div style="display:flex;flex-wrap:nowrap;align-items:center;gap:8px">';
-		echo '<label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;flex:0 0 auto"><input type="checkbox" name="tasg_abo_subscribe" value="1" style="margin:0"> <strong>' . esc_html__( 'Subscribe and save', 'tasg-abo' ) . '</strong></label>';
+		$this->css();
+		echo '<div class="tasg-abo-toggle tasg-abo-panel" style="--tasg-abo-bg:' . esc_attr( Settings::abo_label_bg() ) . ';--tasg-abo-fg:' . esc_attr( Settings::abo_label_fg() ) . '">';
 
-		echo '<select name="tasg_abo_plan" aria-label="' . esc_attr__( 'Plan', 'tasg-abo' ) . '" style="width:auto!important;flex:0 1 auto;max-width:60%;min-height:0!important;height:auto!important;padding:2px 22px 2px 6px!important;margin:0!important;font-size:13px!important;line-height:1.3!important">';
+		if ( '' !== $title ) {
+			echo '<div class="tasg-abo-panel-title">' . esc_html( $title ) . '</div>';
+		}
+
+		echo '<div class="tasg-abo-panel-row">';
+		echo '<label><input type="checkbox" name="tasg_abo_subscribe" value="1"> <strong>' . esc_html__( 'Subscribe and save', 'tasg-abo' ) . '</strong></label>';
+
+		echo '<select name="tasg_abo_plan" aria-label="' . esc_attr__( 'Plan', 'tasg-abo' ) . '">';
 		foreach ( $plans as $id => $plan ) {
 			$price = html_entity_decode( wp_strip_all_tags( wc_price( Pricing::subscriber_price( $product, (int) $id ) ) ), ENT_QUOTES, 'UTF-8' );
 			$label = $plan->display_name();
@@ -144,16 +180,14 @@ final class ProductToggle {
 
 			echo '<option value="' . esc_attr( (string) $id ) . '"' . selected( (int) $id === $default_id, true, false ) . '>' . esc_html( $name . ': ' . $price ) . '</option>';
 		}
-		echo '</select>';
+		echo '</select></div>';
 
 		if ( Settings::admin_only() ) {
-			echo '</div><small style="color:#b32d2e;display:block;margin-top:2px">' . esc_html__( 'Test phase: only shop managers can see this option.', 'tasg-abo' ) . '</small>';
-		} else {
-			echo '</div>';
+			echo '<small class="tasg-abo-panel-test">' . esc_html__( 'Test phase: only shop managers can see this option.', 'tasg-abo' ) . '</small>';
 		}
 
 		foreach ( $plans as $id => $plan ) {
-			echo '<div class="tasg-abo-text" data-plan="' . esc_attr( (string) $id ) . '"' . ( (int) $id === $default_id ? '' : ' hidden' ) . ' style="margin-top:3px;color:#555;font-size:13px">' . $this->text( $product, $plan ) . $this->term_note( $plan ) . $this->shipping_note( $plan ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<div class="tasg-abo-text" data-plan="' . esc_attr( (string) $id ) . '"' . ( (int) $id === $default_id ? '' : ' hidden' ) . '><div>' . $this->text( $product, $plan ) . '</div>' . $this->term_note( $plan ) . $this->shipping_note( $plan ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 
 		echo '</div>';
