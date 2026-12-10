@@ -92,7 +92,9 @@ final class AboUnitPrices {
 				continue;
 			}
 
-			$out    .= ( '' !== $out ? $pending : '' ) . trim( strtr( $part, $values ) );
+			// A part stays together, the line only wraps at a separator or after a colon.
+			$part    = str_replace( ' ', "\u{00A0}", trim( strtr( $part, $values ) ) );
+			$out    .= ( '' !== $out ? $pending : '' ) . preg_replace( '/:\x{00A0}/u', ': ', $part );
 			$pending = $next;
 		}
 
