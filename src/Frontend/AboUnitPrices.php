@@ -1,0 +1,164 @@
+<?php
+/**
+ * One compact line with the subscription price per piece and per unit, for example
+ * "With a subscription: 0,55 € per capsule · 392,14 € / kg".
+ *
+ * In the shop loop (and every product grid that uses the loop hooks, like the front
+ * page) it comes right after the theme's cost per day line. On the product page it
+ * sits inside the subscribe panel and follows the chosen plan (ProductToggle).
+ *
+ * Pieces per pack: product meta _tasg_abo_pieces, else the number at the start of the
+ * theme's loop text (_custom_loop_text, for example "180 Kapseln").
+ * Unit: the Germanized product units (_unit_product, _unit_base, _unit).
+ *
+ * @package TasgAbo
+ */
+
+namespace TasgAbo\Frontend;
+
+use TasgAbo\Pricing;
+use TasgAbo\Settings;
+
+defined( 'ABSPATH' ) || exit;
+
+final class AboUnitPrices {
+
+	public function register(): void {
+		// The theme prints "Reicht für ... am Tag" at 18, this line follows it.
+		add_action( 'woocommerce_after_shop_loop_item_title', array( $this, 'render_loop' ), 19 );
+	}
+
+	public function render_loop(): void {
+		global $product;
+
+		if ( ! $product instanceof \WC_Product || ! Pricing::is_enabled( $product ) ) {
+			return;
+		}
+
+		$line = self::line( $product, self::cheapest_price( $product ), self::prices_differ( $product ) );
+
+		if ( '' !== $line ) {
+			echo '<div class="tasg-abo-unit-line" style="margin:2px 0 6px;font-size:12px;line-height:1.35;font-weight:600;color:' . esc_attr( Settings::abo_label_bg() ) . '">' . esc_html( $line ) . '</div>';
+		}
+	}
+
+	/**
+	 * The line for one subscriber price. Parts without a value (no piece count, no unit)
+	 * are left out. Empty when nothing is left.
+	 *
+	 * @param bool $from Prefix the values with "from", when the plans cost different amounts.
+	 */
+	public static function line( \WC_Product $product, float $price, bool $from = false ): string {
+		if ( $price <= 0 ) {
+			return '';
+		}
+
+		$values = array(
+			'{piece_price}' => self::per_piece( $product, $price ),
+			'{unit_price}'  => self::per_unit( $product, $price ),
+		);
+
+		// Neither a piece count nor a unit: nothing to show.
+		if ( ! array_filter( $values ) ) {
+			return '';
+		}
+
+		if ( $from ) {
+			foreach ( $values as $key => $value ) {
+				/* translators: %s: a price, for example "0,49 €" */
+				$values[ $key ] = '' !== $value ? sprintf( __( 'from %s', 'tasg-abo' ), $value ) : '';
+			}
+		}
+
+		$template = Settings::abo_unit_line_text();
+		$parts    = array();
+
+		// "·" separates the parts. A part whose placeholder has no value is dropped.
+		foreach ( explode( '·', $template ) as $part ) {
+			foreach ( $values as $key => $value ) {
+				if ( false !== strpos( $part, $key ) && '' === $value ) {
+					continue 2;
+				}
+			}
+
+			$parts[] = trim( strtr( $part, $values ) );
+		}
+
+		return implode( ' · ', array_filter( $parts ) );
+	}
+
+	private static function money( float $value ): string {
+		return html_entity_decode( wp_strip_all_tags( wc_price( $value ) ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	public static function pieces( \WC_Product $product ): int {
+		$pieces = (int) $product->get_meta( '_tasg_abo_pieces' );
+
+		if ( $pieces < 1 && preg_match( '/^\s*(\d+)/', wp_strip_all_tags( (string) $product->get_meta( '_custom_loop_text' ) ), $match ) ) {
+			$pieces = (int) $match[1];
+		}
+
+		return max( 0, $pieces );
+	}
+
+	private static function per_piece( \WC_Product $product, float $price ): string {
+		$pieces = self::pieces( $product );
+
+		return $pieces > 0 ? self::money( $price / $pieces ) : '';
+	}
+
+	/**
+	 * Price per unit from the Germanized units, as "392,14 € / kg" or "39,21 € / 100 g".
+	 */
+	private static function per_unit( \WC_Product $product, float $price ): string {
+		$amount = (float) wc_format_decimal( (string) $product->get_meta( '_unit_product' ) );
+		$base   = (float) wc_format_decimal( (string) $product->get_meta( '_unit_base' ) );
+		$unit   = (string) $product->get_meta( '_unit' );
+
+		if ( $amount <= 0 || '' === $unit ) {
+			return '';
+		}
+
+		$base = $base > 0 ? $base : 1.0;
+		$term = get_term_by( 'slug', $unit, 'product_unit' );
+		$name = $term && ! is_wp_error( $term ) ? $term->name : $unit;
+		$per  = 1.0 === $base ? $name : wc_format_localized_decimal( (string) $base ) . ' ' . $name;
+
+		return self::money( $price / $amount * $base ) . ' / ' . $per;
+	}
+
+	/**
+	 * Subscriber prices of the plans customers see. Test plans count only when
+	 * the product has no other plan, like for the badge.
+	 *
+	 * @return float[]
+	 */
+	private static function plan_prices( \WC_Product $product ): array {
+		$plans = Pricing::plans( $product );
+		$real  = array_filter(
+			$plans,
+			static function ( $plan ) {
+				return ! $plan->test;
+			}
+		);
+
+		$prices = array();
+		foreach ( array_keys( $real ? $real : $plans ) as $id ) {
+			$prices[] = Pricing::subscriber_price( $product, (int) $id );
+		}
+
+		return $prices;
+	}
+
+	private static function cheapest_price( \WC_Product $product ): float {
+		$prices = self::plan_prices( $product );
+
+		return $prices ? (float) min( $prices ) : 0.0;
+	}
+
+	private static function prices_differ( \WC_Product $product ): bool {
+		$prices = self::plan_prices( $product );
+
+		return $prices && min( $prices ) !== max( $prices );
+	}
+}
