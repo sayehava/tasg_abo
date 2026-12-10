@@ -26,6 +26,41 @@ final class ProductToggle {
 	private const KEYS = array( 'price', 'regular_price', 'saving', 'saving_percent', 'plan', 'period' );
 
 	/**
+	 * Front end behaviour of the panel. While "Subscribe and save" is ticked the quantity
+	 * of the same form is 1, read only and greyed out (with the theme's +/- buttons);
+	 * unticking brings back the number the customer had.
+	 */
+	private const SCRIPT = <<<'JS'
+(function(){
+function sync(box){
+	var c=box.querySelector('input[name="tasg_abo_subscribe"]'),f=box.closest('form');
+	var n=box.querySelector('.tasg-abo-panel-qty');
+	if(!c||!f){return;}
+	if(n){n.hidden=!c.checked;}
+	var q=f.querySelector('input.qty,input[name="quantity"]');
+	if(!q){return;}
+	var w=q.closest('.quantity')||q;
+	if(c.checked){
+		if(!q.hasAttribute('data-tasg-abo-qty')){q.setAttribute('data-tasg-abo-qty',q.value);}
+		q.value='1';q.readOnly=true;q.setAttribute('aria-disabled','true');w.classList.add('tasg-abo-qty-locked');
+	}else if(q.hasAttribute('data-tasg-abo-qty')){
+		q.value=q.getAttribute('data-tasg-abo-qty')||'1';q.removeAttribute('data-tasg-abo-qty');
+		q.readOnly=false;q.removeAttribute('aria-disabled');w.classList.remove('tasg-abo-qty-locked');
+	}else{return;}
+	q.dispatchEvent(new Event('change',{bubbles:true}));
+}
+document.addEventListener('change',function(e){
+	var t=e.target,b=t&&t.closest?t.closest('.tasg-abo-toggle'):null;
+	if(!b){return;}
+	if(t.name==='tasg_abo_plan'){b.querySelectorAll('.tasg-abo-text').forEach(function(x){x.hidden=x.getAttribute('data-plan')!==t.value;});}
+	if(t.name==='tasg_abo_subscribe'){sync(b);}
+});
+function all(){document.querySelectorAll('.tasg-abo-toggle').forEach(sync);}
+document.addEventListener('DOMContentLoaded',all);window.addEventListener('pageshow',all);
+})();
+JS;
+
+	/**
 	 * Values of the plan being rendered, for the shortcodes.
 	 *
 	 * @var array<string,string>|null
@@ -158,6 +193,9 @@ final class ProductToggle {
 			. '.tasg-abo-panel-note{display:inline-block;margin:8px 6px 0 0;padding:3px 10px;border-radius:999px;background:' . $soft . ';font-weight:700;font-size:12.5px}'
 			. '.tasg-abo-panel-plan{font-size:13.5px;padding:3px 10px;border-radius:6px;background:' . $soft . '}'
 			. '.tasg-abo-panel-unit{margin-top:6px;font-weight:700;font-size:13px}'
+			. '.tasg-abo-panel-qty{margin-top:8px;font-size:12.5px;font-weight:700}'
+			. '.tasg-abo-panel-qty[hidden]{display:none}'
+			. '.tasg-abo-qty-locked{opacity:.45;filter:grayscale(1);pointer-events:none}'
 			. '.tasg-abo-panel-test{display:block;margin-top:8px;font-size:12px;opacity:.85}'
 			. '</style>';
 	}
@@ -203,6 +241,8 @@ final class ProductToggle {
 		}
 		echo '</div>';
 
+		echo '<div class="tasg-abo-panel-qty" hidden>' . esc_html__( 'A subscription is always for one piece per delivery.', 'tasg-abo' ) . '</div>';
+
 		if ( Settings::admin_only() ) {
 			echo '<small class="tasg-abo-panel-test">' . esc_html__( 'Test phase: only shop managers can see this option.', 'tasg-abo' ) . '</small>';
 		}
@@ -213,11 +253,12 @@ final class ProductToggle {
 
 		echo '</div>';
 
-		// Shows the text of the chosen plan. Small, plain and only printed once.
+		// Shows the text of the chosen plan, and locks the quantity at 1 while the
+		// subscription is ticked. Small, plain and only printed once.
 		static $script = false;
 		if ( ! $script ) {
 			$script = true;
-			echo '<script>document.addEventListener("change",function(e){var s=e.target;if(!s||s.name!=="tasg_abo_plan"){return;}var b=s.closest(".tasg-abo-toggle");if(!b){return;}b.querySelectorAll(".tasg-abo-text").forEach(function(t){t.hidden=t.getAttribute("data-plan")!==s.value;});});</script>';
+			echo '<script>' . self::SCRIPT . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 	}
 }
