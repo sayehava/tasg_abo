@@ -307,13 +307,13 @@ final class Settings {
 	/**
 	 * Text of the line with the subscription price per piece and per unit, as the owner
 	 * wrote it (WPML String Translation, context Tasg Abo), or the default.
-	 * Placeholders: {piece_price} {unit_price}. Parts are separated by "·".
+	 * Placeholders: {piece_price} {day_price} {unit_price}. Parts are separated by "·" or " / ".
 	 */
 	public static function abo_unit_line_text(): string {
 		$text = self::abo_unit_line_raw();
 
 		if ( '' === $text ) {
-			return __( 'With a subscription: {piece_price} per capsule · {unit_price}', 'tasg-abo' );
+			return __( 'With a subscription: {piece_price} per capsule / {day_price} a day · {unit_price}', 'tasg-abo' );
 		}
 
 		return (string) apply_filters( 'wpml_translate_single_string', $text, 'Tasg Abo', 'abo-unit-line' );
