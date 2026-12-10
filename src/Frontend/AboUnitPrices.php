@@ -38,7 +38,7 @@ final class AboUnitPrices {
 		$line = self::line( $product, self::cheapest_price( $product ), self::prices_differ( $product ) );
 
 		if ( '' !== $line ) {
-			echo '<div class="tasg-abo-unit-line" style="margin:2px 0 6px;font-size:12px;line-height:1.35;font-weight:600;color:' . esc_attr( Settings::abo_label_bg() ) . '">' . esc_html( $line ) . '</div>';
+			echo '<div class="tasg-abo-unit-line" style="margin:4px 0 6px;text-align:center;font-size:12px;line-height:1.35;font-weight:600;color:' . esc_attr( Settings::abo_label_bg() ) . '">' . esc_html( $line ) . '</div>';
 		}
 	}
 
@@ -124,7 +124,8 @@ final class AboUnitPrices {
 		$name = $term && ! is_wp_error( $term ) ? $term->name : $unit;
 		$per  = 1.0 === $base ? $name : wc_format_localized_decimal( (string) $base ) . ' ' . $name;
 
-		return self::money( $price / $amount * $base ) . ' / ' . $per;
+		// Non breaking spaces keep "392,14 € / kg" on one line.
+		return self::money( $price / $amount * $base ) . "\u{00A0}/\u{00A0}" . $per;
 	}
 
 	/**
