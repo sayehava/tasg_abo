@@ -1052,8 +1052,8 @@ msgid "Thank you. Your cancellation is withdrawn and your subscription continues
 msgstr "Vielen Dank. Ihre Kündigung ist zurückgenommen und Ihr Abo läuft weiter."
 
 #: src/Frontend/ProductToggle.php
-msgid "Minimum term: %s."
-msgstr "Mindestlaufzeit: %s."
+msgid "Minimum term: %s. Cancel any time after that!"
+msgstr "Mindestlaufzeit: %s. Danach jederzeit kündbar!"
 
 #: src/Frontend/MyAccount.php
 msgid "Ends %s"
