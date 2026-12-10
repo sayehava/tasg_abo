@@ -32,6 +32,10 @@ final class Settings {
 	public const CANCEL_PAGE         = 'tasg_abo_cancel_page';
 	public const CANCEL_FIELDS       = 'tasg_abo_cancel_fields';
 	public const CANCEL_BUTTON       = 'tasg_abo_cancel_button';
+	public const ABO_LABEL           = 'tasg_abo_label';
+	public const ABO_LABEL_TEXT      = 'tasg_abo_label_text';
+	public const ABO_LABEL_BG        = 'tasg_abo_label_bg';
+	public const ABO_LABEL_FG        = 'tasg_abo_label_fg';
 
 	/**
 	 * What customers may do themselves. Option name and default per action.
@@ -256,6 +260,43 @@ final class Settings {
 		}
 
 		return (string) apply_filters( 'wpml_translate_single_string', $text, 'Tasg Abo', 'cancel-button-text' );
+	}
+
+	/**
+	 * Show the "cheaper with a subscription" badge on products that offer a subscription.
+	 */
+	public static function abo_label(): bool {
+		return 'yes' === get_option( self::ABO_LABEL, 'yes' );
+	}
+
+	public static function abo_label_raw(): string {
+		return trim( (string) get_option( self::ABO_LABEL_TEXT, '' ) );
+	}
+
+	/**
+	 * Text of the badge as the owner wrote it (translatable with WPML String Translation,
+	 * context Tasg Abo), or the default. {percent} stands for the saving.
+	 */
+	public static function abo_label_text(): string {
+		$text = self::abo_label_raw();
+
+		if ( '' === $text ) {
+			/* translators: {percent} is replaced by the saving, for example "-10 %" */
+			return __( 'Cheaper with a subscription {percent}', 'tasg-abo' );
+		}
+
+		return (string) apply_filters( 'wpml_translate_single_string', $text, 'Tasg Abo', 'abo-label-text' );
+	}
+
+	/**
+	 * Badge colours, as hex. Defaults: dark green background, white text.
+	 */
+	public static function abo_label_bg(): string {
+		return sanitize_hex_color( (string) get_option( self::ABO_LABEL_BG, '' ) ) ?: '#2e6b3f';
+	}
+
+	public static function abo_label_fg(): string {
+		return sanitize_hex_color( (string) get_option( self::ABO_LABEL_FG, '' ) ) ?: '#ffffff';
 	}
 
 	/**
