@@ -147,7 +147,7 @@ JS;
 		}
 
 		/* translators: %s: length of the minimum term, for example "3 months" */
-		return '<span class="tasg-abo-panel-note">' . esc_html( sprintf( __( 'Minimum term: %s.', 'tasg-abo' ), $plan->term_label() ) ) . '</span>';
+		return '<span class="tasg-abo-panel-note">' . esc_html( sprintf( __( 'Minimum term: %s. Cancel any time after that!', 'tasg-abo' ), $plan->term_label() ) ) . '</span>';
 	}
 
 	/**
