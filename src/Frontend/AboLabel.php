@@ -3,8 +3,7 @@
  * Badge "Cheaper with a subscription -10 %" on products that offer a subscription.
  *
  * It sits where the sale badge of TASG Smart Pricing sits (between title and price
- * in the shop loop, under the title on the product page) and uses the same classes,
- * so it looks the same. Text and colours are set in the settings.
+ * in the shop loop) and uses the same classes, so it looks the same. Text and colours are set in the settings.
  *
  * @package TasgAbo
  */
@@ -19,25 +18,33 @@ defined( 'ABSPATH' ) || exit;
 final class AboLabel {
 
 	public function register(): void {
-		// Same hooks and priority as the sale badge, so both stand together.
+		// Same hook and priority as the sale badge, so both stand together. On the product
+		// page the text is the title of the subscribe panel instead (ProductToggle).
 		add_action( 'woocommerce_after_shop_loop_item_title', array( $this, 'render' ), 7 );
-		add_action( 'woocommerce_single_product_summary', array( $this, 'render' ), 7 );
+	}
+
+	/**
+	 * The badge text for a product, empty when there is no badge to show.
+	 */
+	public static function text( \WC_Product $product ): string {
+		if ( ! Settings::abo_label() || ! Pricing::is_enabled( $product ) ) {
+			return '';
+		}
+
+		$percent = self::percent_text( $product );
+
+		return '' === $percent ? '' : str_replace( '{percent}', $percent, Settings::abo_label_text() );
 	}
 
 	public function render(): void {
 		global $product;
 
-		if ( ! $product instanceof \WC_Product || ! Settings::abo_label() || ! Pricing::is_enabled( $product ) ) {
+		$text = $product instanceof \WC_Product ? self::text( $product ) : '';
+
+		if ( '' === $text ) {
 			return;
 		}
 
-		$percent = $this->percent_text( $product );
-
-		if ( '' === $percent ) {
-			return;
-		}
-
-		$text = str_replace( '{percent}', $percent, Settings::abo_label_text() );
 		$this->css();
 
 		echo '<div class="tasg-sp-label-row tasg-abo-label-row"><span class="tasg-sp-campaign-label tasg-abo-label" style="background-color:' . esc_attr( Settings::abo_label_bg() ) . ';color:' . esc_attr( Settings::abo_label_fg() ) . '">' . esc_html( $text ) . '</span></div>';
@@ -47,7 +54,7 @@ final class AboLabel {
 	 * The saving as "-10 %", or "up to -15 %" when the plans save different amounts.
 	 * Test plans count only when the product has no other plan. Empty without a saving.
 	 */
-	private function percent_text( \WC_Product $product ): string {
+	private static function percent_text( \WC_Product $product ): string {
 		$price = (float) $product->get_price();
 
 		if ( $price <= 0 ) {
