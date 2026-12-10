@@ -42,6 +42,7 @@ final class SettingsPage {
 		register_setting( self::SLUG, Settings::ABO_LABEL_TEXT, array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( self::SLUG, Settings::ABO_LABEL_BG, array( 'sanitize_callback' => array( $this, 'sanitize_color' ) ) );
 		register_setting( self::SLUG, Settings::ABO_LABEL_FG, array( 'sanitize_callback' => array( $this, 'sanitize_color' ) ) );
+		register_setting( self::SLUG, Settings::ABO_UNIT_LINE, array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( self::SLUG, Settings::CART_CONFLICT, array( 'sanitize_callback' => array( $this, 'sanitize_cart_conflict' ) ) );
 		register_setting( self::SLUG, Settings::TEST_MARKER_TEXT, array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( self::SLUG, Settings::TEST_MARKER_NOTE, array( 'sanitize_callback' => array( $this, 'sanitize_yes_no' ) ) );
@@ -105,6 +106,15 @@ final class SettingsPage {
 		echo '<label>' . esc_html__( 'Background', 'tasg-abo' ) . ' <input type="color" name="' . esc_attr( Settings::ABO_LABEL_BG ) . '" value="' . esc_attr( Settings::abo_label_bg() ) . '"></label> ';
 		echo '<label style="margin-left:12px">' . esc_html__( 'Text colour', 'tasg-abo' ) . ' <input type="color" name="' . esc_attr( Settings::ABO_LABEL_FG ) . '" value="' . esc_attr( Settings::abo_label_fg() ) . '"></label>';
 		echo '<p class="description">' . esc_html__( 'Shown in the shop and on the product page, in the same place and style as the sale badge. {percent} is the saving of the subscription, for example "-10 %", or "up to -15 %" when the plans save different amounts. Without a saving there is no badge. Leave the text empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo).', 'tasg-abo' ) . '</p></td></tr>';
+	}
+
+	/**
+	 * The line with the subscription price per piece and per unit.
+	 */
+	private function render_unit_line_row(): void {
+		echo '<tr><th scope="row"><label for="tasg_unit_line">' . esc_html__( 'Subscription price per piece', 'tasg-abo' ) . '</label></th><td>';
+		echo '<input id="tasg_unit_line" class="large-text" name="' . esc_attr( Settings::ABO_UNIT_LINE ) . '" value="' . esc_attr( Settings::abo_unit_line_raw() ) . '" placeholder="' . esc_attr__( 'With a subscription: {piece_price} per capsule · {unit_price}', 'tasg-abo' ) . '">';
+		echo '<p class="description">' . esc_html__( 'A short line in the shop under the cost per day and in the subscribe panel of the product page. {piece_price} is the subscription price of one piece (from "Pieces per pack" on the product, else from the number at the start of the loop text, for example "180 Kapseln"), {unit_price} the subscription price per unit from the Germanized product units, for example "392,14 € / kg". Parts are separated by "·", a part without a value is left out. Leave empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo).', 'tasg-abo' ) . '</p></td></tr>';
 	}
 
 	public function sanitize_color( $value ): string {
@@ -251,6 +261,7 @@ final class SettingsPage {
 		echo '<p class="description">' . esc_html__( 'Shown under the checkbox on the product page and follows the chosen plan. Leave empty for the default text. Placeholders, calculated from the actual price: {price} {regular_price} {saving} {saving_percent} {plan} {period}. The same values work as shortcodes: [tasg_abo_price] [tasg_abo_regular_price] [tasg_abo_saving] [tasg_abo_saving_percent] [tasg_abo_plan] [tasg_abo_period]. Each product can have its own text on its product page. With WPML, translate this text in WPML > String Translation (context Tasg Abo).', 'tasg-abo' ) . '</p></td></tr>';
 
 		$this->render_label_rows();
+		$this->render_unit_line_row();
 
 		$conflicts = array(
 			'replace' => __( 'Arrange the cart automatically: the newest choice wins', 'tasg-abo' ),
