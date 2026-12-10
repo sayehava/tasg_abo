@@ -123,6 +123,7 @@ final class Plugin {
 		( new Frontend\MyAccount() )->register();
 		( new Frontend\ProductToggle() )->register();
 		( new Frontend\AboLabel() )->register();
+		( new Frontend\AboUnitPrices() )->register();
 		( new Cart\CartHandler() )->register();
 		( new Cart\SingleItemRule() )->register();
 		( new Cart\CouponRule() )->register();
