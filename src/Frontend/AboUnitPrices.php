@@ -1,7 +1,7 @@
 <?php
 /**
  * One compact line with the subscription price per piece and per unit, for example
- * "With a subscription: 0,55 € per capsule · 392,14 € / kg".
+ * "With a subscription: 0,55 € per capsule / 1,10 € a day · 392,14 € / kg".
  *
  * In the shop loop (and every product grid that uses the loop hooks, like the front
  * page) it comes right after the theme's cost per day line. On the product page it
@@ -9,6 +9,7 @@
  *
  * Pieces per pack: product meta _tasg_abo_pieces, else the number at the start of the
  * theme's loop text (_custom_loop_text, for example "180 Kapseln").
+ * Days per pack: the theme's "Reicht für (Tage)" field (_my_cost_per_day_days).
  * Unit: the Germanized product units (_unit_product, _unit_base, _unit).
  *
  * @package TasgAbo
@@ -55,6 +56,7 @@ final class AboUnitPrices {
 
 		$values = array(
 			'{piece_price}' => self::per_piece( $product, $price ),
+			'{day_price}'   => self::per_day( $product, $price ),
 			'{unit_price}'  => self::per_unit( $product, $price ),
 		);
 
@@ -70,21 +72,31 @@ final class AboUnitPrices {
 			}
 		}
 
-		$template = Settings::abo_unit_line_text();
-		$parts    = array();
+		// "·" and " / " separate the parts. A part whose placeholder has no value is
+		// dropped; where a "·" stood next to it, the "·" is kept.
+		$pieces  = preg_split( '/(\s*·\s*|\s+\/\s+)/u', Settings::abo_unit_line_text(), -1, PREG_SPLIT_DELIM_CAPTURE );
+		$out     = '';
+		$pending = '';
 
-		// "·" separates the parts. A part whose placeholder has no value is dropped.
-		foreach ( explode( '·', $template ) as $part ) {
+		for ( $i = 0, $n = count( $pieces ); $i < $n; $i += 2 ) {
+			$part = $pieces[ $i ];
+			$next = false !== strpos( $pieces[ $i + 1 ] ?? '', '·' ) ? ' · ' : ' / ';
+			$skip = false;
+
 			foreach ( $values as $key => $value ) {
-				if ( false !== strpos( $part, $key ) && '' === $value ) {
-					continue 2;
-				}
+				$skip = $skip || ( false !== strpos( $part, $key ) && '' === $value );
 			}
 
-			$parts[] = trim( strtr( $part, $values ) );
+			if ( $skip || '' === trim( $part ) ) {
+				$pending = ' · ' === $next ? ' · ' : $pending;
+				continue;
+			}
+
+			$out    .= ( '' !== $out ? $pending : '' ) . trim( strtr( $part, $values ) );
+			$pending = $next;
 		}
 
-		return implode( ' · ', array_filter( $parts ) );
+		return $out;
 	}
 
 	private static function money( float $value ): string {
@@ -99,6 +111,15 @@ final class AboUnitPrices {
 		}
 
 		return max( 0, $pieces );
+	}
+
+	/**
+	 * Subscription price per day, from the theme's "Reicht für (Tage)" field.
+	 */
+	private static function per_day( \WC_Product $product, float $price ): string {
+		$days = absint( $product->get_meta( '_my_cost_per_day_days' ) );
+
+		return $days > 0 ? self::money( $price / $days ) : '';
 	}
 
 	private static function per_piece( \WC_Product $product, float $price ): string {
