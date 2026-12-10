@@ -38,6 +38,10 @@ final class SettingsPage {
 
 		register_setting( self::SLUG, Settings::EMAIL_DESIGNER, array( 'sanitize_callback' => array( $this, 'sanitize_designer' ) ) );
 		register_setting( self::SLUG, Settings::BOX_TEXT, array( 'sanitize_callback' => 'wp_kses_post' ) );
+		register_setting( self::SLUG, Settings::ABO_LABEL, array( 'sanitize_callback' => array( $this, 'sanitize_yes_no' ) ) );
+		register_setting( self::SLUG, Settings::ABO_LABEL_TEXT, array( 'sanitize_callback' => 'sanitize_text_field' ) );
+		register_setting( self::SLUG, Settings::ABO_LABEL_BG, array( 'sanitize_callback' => array( $this, 'sanitize_color' ) ) );
+		register_setting( self::SLUG, Settings::ABO_LABEL_FG, array( 'sanitize_callback' => array( $this, 'sanitize_color' ) ) );
 		register_setting( self::SLUG, Settings::CART_CONFLICT, array( 'sanitize_callback' => array( $this, 'sanitize_cart_conflict' ) ) );
 		register_setting( self::SLUG, Settings::TEST_MARKER_TEXT, array( 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( self::SLUG, Settings::TEST_MARKER_NOTE, array( 'sanitize_callback' => array( $this, 'sanitize_yes_no' ) ) );
@@ -88,6 +92,23 @@ final class SettingsPage {
 			echo '<label style="display:block"><input type="checkbox" name="' . esc_attr( Settings::CANCEL_FIELDS ) . '[]" value="' . esc_attr( $key ) . '"' . checked( in_array( $key, Settings::cancel_fields(), true ), true, false ) . '> ' . esc_html( $label ) . '</label>';
 		}
 		echo '<p class="description">' . esc_html__( 'A customer who is not logged in enters the order number and answers these questions. The answers must match the billing data of that order. Ask for at least one, otherwise the order number alone is enough to cancel.', 'tasg-abo' ) . '</p></td></tr>';
+	}
+
+	/**
+	 * The badge on products with a subscription: on or off, its text and its colours.
+	 */
+	private function render_label_rows(): void {
+		echo '<tr><th scope="row">' . esc_html__( 'Subscription badge', 'tasg-abo' ) . '</th><td>';
+		echo '<input type="hidden" name="' . esc_attr( Settings::ABO_LABEL ) . '" value="no">';
+		echo '<label><input type="checkbox" name="' . esc_attr( Settings::ABO_LABEL ) . '" value="yes"' . checked( Settings::abo_label(), true, false ) . '> ' . esc_html__( 'Show a badge on products that offer a subscription', 'tasg-abo' ) . '</label><br>';
+		echo '<input id="tasg_label_text" class="regular-text" style="margin-top:6px" name="' . esc_attr( Settings::ABO_LABEL_TEXT ) . '" value="' . esc_attr( Settings::abo_label_raw() ) . '" placeholder="' . esc_attr__( 'Cheaper with a subscription {percent}', 'tasg-abo' ) . '"><br>';
+		echo '<label>' . esc_html__( 'Background', 'tasg-abo' ) . ' <input type="color" name="' . esc_attr( Settings::ABO_LABEL_BG ) . '" value="' . esc_attr( Settings::abo_label_bg() ) . '"></label> ';
+		echo '<label style="margin-left:12px">' . esc_html__( 'Text colour', 'tasg-abo' ) . ' <input type="color" name="' . esc_attr( Settings::ABO_LABEL_FG ) . '" value="' . esc_attr( Settings::abo_label_fg() ) . '"></label>';
+		echo '<p class="description">' . esc_html__( 'Shown in the shop and on the product page, in the same place and style as the sale badge. {percent} is the saving of the subscription, for example "-10 %", or "up to -15 %" when the plans save different amounts. Without a saving there is no badge. Leave the text empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo).', 'tasg-abo' ) . '</p></td></tr>';
+	}
+
+	public function sanitize_color( $value ): string {
+		return (string) sanitize_hex_color( (string) $value );
 	}
 
 	public function sanitize_yes_no( $value ): string {
@@ -228,6 +249,8 @@ final class SettingsPage {
 		echo '<tr><th scope="row"><label for="tasg_boxtext">' . esc_html__( 'Text under the subscribe box', 'tasg-abo' ) . '</label></th><td>';
 		echo '<textarea id="tasg_boxtext" class="large-text" rows="3" name="' . esc_attr( Settings::BOX_TEXT ) . '">' . esc_textarea( Settings::box_text_raw() ) . '</textarea>';
 		echo '<p class="description">' . esc_html__( 'Shown under the checkbox on the product page and follows the chosen plan. Leave empty for the default text. Placeholders, calculated from the actual price: {price} {regular_price} {saving} {saving_percent} {plan} {period}. The same values work as shortcodes: [tasg_abo_price] [tasg_abo_regular_price] [tasg_abo_saving] [tasg_abo_saving_percent] [tasg_abo_plan] [tasg_abo_period]. Each product can have its own text on its product page. With WPML, translate this text in WPML > String Translation (context Tasg Abo).', 'tasg-abo' ) . '</p></td></tr>';
+
+		$this->render_label_rows();
 
 		$conflicts = array(
 			'replace' => __( 'Arrange the cart automatically: the newest choice wins', 'tasg-abo' ),
