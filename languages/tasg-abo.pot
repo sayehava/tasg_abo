@@ -1872,3 +1872,27 @@ msgstr ""
 
 msgid "Coupons cannot be combined with the plan discount of your subscription."
 msgstr ""
+
+#: src/Settings.php
+msgid "Cheaper with a subscription {percent}"
+msgstr ""
+
+#: src/Frontend/AboLabel.php
+msgid "up to %s"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Subscription badge"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Show a badge on products that offer a subscription"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Background"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Shown in the shop and on the product page, in the same place and style as the sale badge. {percent} is the saving of the subscription, for example \"-10 %\", or \"up to -15 %\" when the plans save different amounts. Without a saving there is no badge. Leave the text empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo)."
+msgstr ""
