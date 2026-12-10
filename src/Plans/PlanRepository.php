@@ -47,6 +47,10 @@ final class PlanRepository {
 			do_action( 'wpml_register_single_string', self::WPML_CONTEXT, 'cancel-button-text', \TasgAbo\Settings::cancel_button_raw() );
 		}
 
+		if ( '' !== \TasgAbo\Settings::abo_label_raw() ) {
+			do_action( 'wpml_register_single_string', self::WPML_CONTEXT, 'abo-label-text', \TasgAbo\Settings::abo_label_raw() );
+		}
+
 		foreach ( $this->all() as $plan ) {
 			if ( '' !== $plan->name ) {
 				do_action( 'wpml_register_single_string', self::WPML_CONTEXT, 'plan-' . $plan->id . '-name', $plan->name );
