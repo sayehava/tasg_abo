@@ -1872,3 +1872,27 @@ msgstr "Der Planrabatt kann nicht mit einem Gutschein kombiniert werden. Wer mit
 
 msgid "Coupons cannot be combined with the plan discount of your subscription."
 msgstr "Gutscheine können nicht mit dem Planrabatt Ihres Abos kombiniert werden."
+
+#: src/Settings.php
+msgid "Cheaper with a subscription {percent}"
+msgstr "Günstiger im Abo {percent}"
+
+#: src/Frontend/AboLabel.php
+msgid "up to %s"
+msgstr "bis zu %s"
+
+#: src/Admin/SettingsPage.php
+msgid "Subscription badge"
+msgstr "Abo-Label"
+
+#: src/Admin/SettingsPage.php
+msgid "Show a badge on products that offer a subscription"
+msgstr "Ein Label bei Produkten mit Abo anzeigen"
+
+#: src/Admin/SettingsPage.php
+msgid "Background"
+msgstr "Hintergrund"
+
+#: src/Admin/SettingsPage.php
+msgid "Shown in the shop and on the product page, in the same place and style as the sale badge. {percent} is the saving of the subscription, for example \"-10 %\", or \"up to -15 %\" when the plans save different amounts. Without a saving there is no badge. Leave the text empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo)."
+msgstr "Erscheint im Shop und auf der Produktseite, an derselben Stelle und im selben Stil wie das Aktionslabel. {percent} ist die Ersparnis im Abo, zum Beispiel \"-10 %\", oder \"bis zu -15 %\", wenn die Pläne unterschiedlich viel sparen. Ohne Ersparnis gibt es kein Label. Leer lassen für den Standardtext. Mit WPML übersetzen Sie ihn unter WPML > String Translation (Kontext Tasg Abo)."
