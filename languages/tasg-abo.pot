@@ -1920,3 +1920,7 @@ msgstr ""
 #: src/Admin/ProductSettings.php
 msgid "Number of capsules (or other pieces) in one pack, for the subscription price per piece. Leave empty to take the number at the start of the loop text, for example \"180 Kapseln\"."
 msgstr ""
+
+#: src/Frontend/ProductToggle.php
+msgid "A subscription is always for one piece per delivery."
+msgstr ""
