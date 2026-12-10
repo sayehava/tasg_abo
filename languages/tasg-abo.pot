@@ -1052,7 +1052,7 @@ msgid "Thank you. Your cancellation is withdrawn and your subscription continues
 msgstr ""
 
 #: src/Frontend/ProductToggle.php
-msgid "Minimum term: %s."
+msgid "Minimum term: %s. Cancel any time after that!"
 msgstr ""
 
 #: src/Frontend/MyAccount.php
