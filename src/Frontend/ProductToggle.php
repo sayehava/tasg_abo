@@ -167,8 +167,21 @@ JS;
 	}
 
 	/**
-	 * The panel look. Colours come from the badge settings through CSS variables, and
-	 * the text colour is forced, so theme styles for labels and paragraphs do not win.
+	 * A colour from the settings with transparency, for example "rgba(255,255,255,.18)".
+	 * Plain rgba instead of color-mix(), so older Safari and every other browser show the same.
+	 */
+	private static function alpha( string $hex, float $alpha ): string {
+		$hex = ltrim( $hex, '#' );
+		$hex = 3 === strlen( $hex ) ? $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2] : str_pad( substr( $hex, 0, 6 ), 6, 'f' );
+
+		return sprintf( 'rgba(%d,%d,%d,%s)', hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ), rtrim( rtrim( number_format( $alpha, 2, '.', '' ), '0' ), '.' ) );
+	}
+
+	/**
+	 * The panel look. Colours come from the badge settings, and the text colour is forced,
+	 * so theme styles for labels and paragraphs do not win. The choice between one time
+	 * purchase and subscription is a pair of real radio buttons drawn as a toggle: arrow
+	 * keys, screen readers and forms work as usual, and every browser shows the same.
 	 */
 	private function css(): void {
 		static $printed = false;
@@ -178,25 +191,42 @@ JS;
 		}
 
 		$printed = true;
-		$soft    = 'color-mix(in srgb,var(--tasg-abo-fg) 18%,transparent)';
+		$fg      = Settings::abo_label_fg();
+		$soft    = self::alpha( $fg, .18 );
+		$line    = self::alpha( $fg, .8 );
+		$seg     = '.tasg-abo-panel .tasg-abo-seg';
 		echo '<style>'
 			. '.tasg-abo-panel{background:var(--tasg-abo-bg);border-radius:10px;padding:14px 16px;margin:8px 0 14px;font-size:14px;line-height:1.4;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.12)}'
 			. '.tasg-abo-panel,.tasg-abo-panel *{color:var(--tasg-abo-fg)!important}'
 			. '.tasg-abo-panel-title{font-size:17px;font-weight:700;margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid ' . $soft . '}'
-			. '.tasg-abo-panel-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}'
-			. '.tasg-abo-panel-row label{margin:0;display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;font-size:15px}'
-			. '.tasg-abo-panel input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--tasg-abo-fg)}'
-			. '.tasg-abo-panel select{width:auto!important;max-width:100%;flex:0 1 auto;height:auto!important;min-height:0!important;margin:0!important;padding:4px 26px 4px 10px!important;font-size:13px!important;line-height:1.3!important;background-color:' . $soft . '!important;border:1px solid color-mix(in srgb,var(--tasg-abo-fg) 50%,transparent)!important;border-radius:6px!important}'
+			. '.tasg-abo-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}'
+			. '.tasg-abo-panel fieldset.tasg-abo-choice{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0!important;padding:0!important;border:0!important;background:none!important}'
+			. $seg . '{position:relative;display:flex;flex:1 1 130px;min-width:0;margin:0!important;padding:0!important;cursor:pointer;font-weight:400;-webkit-tap-highlight-color:transparent}'
+			. $seg . ' input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0;pointer-events:none;-webkit-appearance:none;appearance:none}'
+			. $seg . '-box{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;width:100%;box-sizing:border-box;min-height:48px;padding:8px 10px 8px 36px;border:2px solid ' . $line . ';border-radius:8px;background:transparent;font-size:13px;line-height:1.3;transition:background-color .15s,color .15s}'
+			. $seg . '-check{position:absolute;left:11px;top:50%;width:16px;height:16px;margin-top:-8px;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;background:transparent}'
+			. $seg . ':hover input:not(:checked)+.tasg-abo-seg-box{background:' . $soft . '}'
+			. $seg . ' input:checked+.tasg-abo-seg-box{background:var(--tasg-abo-fg);border-color:var(--tasg-abo-fg)}'
+			. $seg . ' input:checked+.tasg-abo-seg-box,' . $seg . ' input:checked+.tasg-abo-seg-box *{color:var(--tasg-abo-bg)!important}'
+			. $seg . ' input:checked+.tasg-abo-seg-box .tasg-abo-seg-check{border-width:5px}'
+			. $seg . ' input:focus-visible+.tasg-abo-seg-box{outline:3px solid var(--tasg-abo-fg);outline-offset:2px}'
+			. $seg . '-name{font-weight:700;font-size:13.5px}'
+			. $seg . '-price{font-weight:800;font-size:15px}'
+			. $seg . '-save{font-weight:600;font-size:12px}'
+			. '.tasg-abo-panel .tasg-abo-seg-price [hidden],.tasg-abo-panel .tasg-abo-seg-save[hidden],.tasg-abo-details[hidden]{display:none!important}'
+			. '.tasg-abo-details{margin-top:10px}'
+			. '.tasg-abo-panel select{width:auto!important;max-width:100%;height:auto!important;min-height:0!important;margin:0 0 4px!important;padding:6px 26px 6px 10px!important;font-size:13px!important;line-height:1.3!important;background-color:' . $soft . '!important;border:1px solid ' . $line . '!important;border-radius:6px!important}'
 			. '.tasg-abo-panel select option{color:#222!important;background:#fff}'
-			. '.tasg-abo-panel .tasg-abo-text{margin-top:10px;font-size:13.5px}'
+			. '.tasg-abo-panel .tasg-abo-text{margin-top:6px;font-size:13.5px}'
 			. '.tasg-abo-panel .tasg-abo-text[hidden]{display:none}'
 			. '.tasg-abo-panel-note{display:inline-block;margin:8px 6px 0 0;padding:3px 10px;border-radius:999px;background:' . $soft . ';font-weight:700;font-size:12.5px}'
-			. '.tasg-abo-panel-plan{font-size:13.5px;padding:3px 10px;border-radius:6px;background:' . $soft . '}'
 			. '.tasg-abo-panel-unit{margin-top:6px;font-weight:700;font-size:13px}'
 			. '.tasg-abo-panel-qty{margin-top:8px;font-size:12.5px;font-weight:700}'
-			. '.tasg-abo-panel-qty[hidden]{display:none}'
 			. '.tasg-abo-qty-locked{opacity:.45;filter:grayscale(1);pointer-events:none}'
 			. '.tasg-abo-panel-test{display:block;margin-top:8px;font-size:12px;opacity:.85}'
+			. '.tasg-abo-main-price{font-weight:800}'
+			. '@media (forced-colors:active){' . $seg . '-box{border-color:ButtonText}' . $seg . ' input:checked+.tasg-abo-seg-box{border-width:4px}' . $seg . ' input:focus-visible+.tasg-abo-seg-box{outline-color:Highlight}}'
+			. '@media (prefers-reduced-motion:reduce){' . $seg . '-box{transition:none}}'
 			. '</style>';
 	}
 
