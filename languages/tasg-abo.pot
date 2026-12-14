@@ -1951,3 +1951,15 @@ msgstr ""
 #: src/Frontend/ProductToggle.php
 msgid "Subscriptions are ordered separately from other items."
 msgstr ""
+
+#: src/Settings.php
+msgid "With a subscription: {year_saving} saved in the first year / {day_price} a day · {unit_price}"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Subscription price line"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "A short line in the green subscription box of the shop and the front page, and in the subscribe panel of the product page. {year_saving} is what a customer saves in the first year compared with buying one time: the saving per order times the orders of the first 12 months (first order plus renewals of the plan). {piece_price} is the subscription price of one piece (from \"Pieces per pack\" on the product, else from the number at the start of the loop text, for example \"180 Kapseln\"), {day_price} the subscription price per day (from the field \"Reicht für (Tage)\"), {unit_price} the subscription price per unit from the Germanized product units, for example \"392,14 € / kg\". Parts are separated by \"·\" or \" / \", a part without a value is left out. Leave empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo)."
+msgstr ""
