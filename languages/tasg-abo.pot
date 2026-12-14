@@ -1924,3 +1924,8 @@ msgstr ""
 #: src/Frontend/ProductToggle.php
 msgid "A subscription is always for one piece per delivery."
 msgstr ""
+
+#: src/Frontend/AboUnitPrices.php
+#. translators: %s: the subscription price, for example "49,41 €" or "from 49,41 €"
+msgid "With a subscription: %s"
+msgstr ""
