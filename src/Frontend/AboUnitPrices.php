@@ -9,6 +9,8 @@
  * cost per day line. The box uses the badge colours from the settings. On the product page it
  * sits inside the subscribe panel and follows the chosen plan (ProductToggle).
  *
+ * Saving in the first year: (one time price - subscription price) times the orders
+ * of the first 12 months, counted with the same date maths as the renewals (Period::add).
  * Pieces per pack: product meta _tasg_abo_pieces, else the number at the start of the
  * theme's loop text (_custom_loop_text, for example "180 Kapseln").
  * Days per pack: the theme's "Reicht für (Tage)" field (_my_cost_per_day_days).
@@ -19,6 +21,8 @@
 
 namespace TasgAbo\Frontend;
 
+use TasgAbo\Plans\Period;
+use TasgAbo\Plans\Plan;
 use TasgAbo\Pricing;
 use TasgAbo\Settings;
 
@@ -40,6 +44,7 @@ final class AboUnitPrices {
 
 		$price = self::cheapest_price( $product );
 		$from  = self::prices_differ( $product );
+		$plan  = self::cheapest_plan( $product );
 
 		if ( $price <= 0 ) {
 			return;
@@ -55,7 +60,7 @@ final class AboUnitPrices {
 		$title  .= '' !== $percent ? ' (' . $percent . ')' : '';
 
 		// The box already says "With a subscription", so the small line drops its own lead in.
-		$line = preg_replace( '/^[^:]{1,40}:\s*/u', '', self::line( $product, $price, $from ) );
+		$line = preg_replace( '/^[^:]{1,40}:\s*/u', '', self::line( $product, $price, $from, $plan ) );
 
 		echo '<div class="tasg-abo-price-box" style="display:block;box-sizing:border-box;max-width:100%;margin:10px auto 8px;padding:7px 10px;border-radius:6px;text-align:center;line-height:1.3;background-color:' . esc_attr( Settings::abo_label_bg() ) . ';color:' . esc_attr( Settings::abo_label_fg() ) . '">';
 		echo '<div class="tasg-abo-price-line" style="font-size:15px;font-weight:800">' . esc_html( str_replace( ' %', "\u{00A0}%", $title ) ) . '</div>';
@@ -71,15 +76,17 @@ final class AboUnitPrices {
 	 * The line for one subscriber price. Parts without a value (no piece count, no unit)
 	 * are left out. Empty when nothing is left.
 	 *
-	 * @param bool $from Prefix the values with "from", when the plans cost different amounts.
+	 * @param bool      $from Prefix the values with "from", when the plans cost different amounts.
+	 * @param Plan|null $plan The plan of this price, for the saving in the first year.
 	 */
-	public static function line( \WC_Product $product, float $price, bool $from = false ): string {
+	public static function line( \WC_Product $product, float $price, bool $from = false, ?Plan $plan = null ): string {
 		if ( $price <= 0 ) {
 			return '';
 		}
 
 		$values = array(
 			'{piece_price}' => self::per_piece( $product, $price ),
+			'{year_saving}' => self::year_saving( $product, $price, $plan ),
 			'{day_price}'   => self::per_day( $product, $price ),
 			'{unit_price}'  => self::per_unit( $product, $price ),
 		);
@@ -148,6 +155,33 @@ final class AboUnitPrices {
 		return $days > 0 ? self::money( $price / $days ) : '';
 	}
 
+	/**
+	 * Orders of one subscription in its first 12 months: the first order today, then a
+	 * renewal every period, as long as it falls before the same day next year.
+	 */
+	public static function orders_first_year( Plan $plan ): int {
+		$start  = time();
+		$end    = Period::add( $start, 1, 'year' );
+		$anchor = (int) wp_date( 'j', $start );
+		$count  = 0;
+
+		// The cap only matters for test plans of minutes or hours.
+		for ( $at = $start; $at < $end && $count < 400; $at = Period::add( $at, $plan->value, $plan->unit, $anchor ) ) {
+			++$count;
+		}
+
+		return $count;
+	}
+
+	/**
+	 * What a customer saves in the first year compared with buying one time every time.
+	 */
+	private static function year_saving( \WC_Product $product, float $price, ?Plan $plan ): string {
+		$saving = (float) $product->get_price() - $price;
+
+		return $plan && $saving > 0 ? self::money( $saving * self::orders_first_year( $plan ) ) : '';
+	}
+
 	private static function per_piece( \WC_Product $product, float $price ): string {
 		$pieces = self::pieces( $product );
 
@@ -196,6 +230,32 @@ final class AboUnitPrices {
 		}
 
 		return $prices;
+	}
+
+	/**
+	 * The plan with the lowest subscription price, by the same rules as plan_prices().
+	 */
+	private static function cheapest_plan( \WC_Product $product ): ?Plan {
+		$plans = Pricing::plans( $product );
+		$real  = array_filter(
+			$plans,
+			static function ( $plan ) {
+				return ! $plan->test;
+			}
+		);
+		$best  = null;
+		$price = 0.0;
+
+		foreach ( ( $real ? $real : $plans ) as $id => $plan ) {
+			$value = Pricing::subscriber_price( $product, (int) $id );
+
+			if ( null === $best || $value < $price ) {
+				$best  = $plan;
+				$price = $value;
+			}
+		}
+
+		return $best;
 	}
 
 	private static function cheapest_price( \WC_Product $product ): float {
