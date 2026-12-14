@@ -26,21 +26,35 @@ final class ProductToggle {
 	private const KEYS = array( 'price', 'regular_price', 'saving', 'saving_percent', 'plan', 'period' );
 
 	/**
-	 * Front end behaviour of the panel. While "Subscribe and save" is ticked the quantity
-	 * of the same form is 1, read only and greyed out (with the theme's +/- buttons);
-	 * unticking brings back the number the customer had.
+	 * Front end behaviour of the panel. With "Subscription" chosen:
+	 * - the details of the plan show (plan choice, text, minimum term),
+	 * - the quantity of the same form is 1, read only and greyed out (with the theme's
+	 *   +/- buttons); "One-time purchase" brings back the number the customer had,
+	 * - the big price, the price per kg and the price per day next to the cart button
+	 *   show the subscription values of the chosen plan (data-tasg-abo-swap), and the
+	 *   one time values come back with "One-time purchase".
 	 */
 	private const SCRIPT = <<<'JS'
 (function(){
-function sync(box){
-	var c=box.querySelector('input[name="tasg_abo_subscribe"]'),f=box.closest('form');
-	var n=box.querySelector('.tasg-abo-panel-qty');
-	if(!c||!f){return;}
-	if(n){n.hidden=!c.checked;}
+function on(b){var r=b.querySelector('input[name="tasg_abo_subscribe"]:checked');return !!(r&&r.value==='1');}
+function plan(b){var p=b.querySelector('[name="tasg_abo_plan"]');return p?p.value:'';}
+function swap(b,f){
+	var d=null;
+	try{d=JSON.parse(b.getAttribute('data-tasg-abo-swap')||'{}')[plan(b)]||null;}catch(e){}
+	var a=on(b)&&d;
+	[['.my-atc-price .price','price'],['.my-atc-gz .price-unit','unit'],['.wc-cost-per-day .ppday','day']].forEach(function(t){
+		var el=f.querySelector(t[0]);
+		if(!el){return;}
+		if(el.tasgAboOrig===undefined){el.tasgAboOrig=el.innerHTML;}
+		var v=a&&d[t[1]]?d[t[1]]:el.tasgAboOrig;
+		if(el.innerHTML!==v){el.innerHTML=v;}
+	});
+}
+function lock(f,yes){
 	var q=f.querySelector('input.qty,input[name="quantity"]');
 	if(!q){return;}
 	var w=q.closest('.quantity')||q;
-	if(c.checked){
+	if(yes){
 		if(!q.hasAttribute('data-tasg-abo-qty')){q.setAttribute('data-tasg-abo-qty',q.value);}
 		q.value='1';q.readOnly=true;q.setAttribute('aria-disabled','true');w.classList.add('tasg-abo-qty-locked');
 	}else if(q.hasAttribute('data-tasg-abo-qty')){
@@ -49,11 +63,15 @@ function sync(box){
 	}else{return;}
 	q.dispatchEvent(new Event('change',{bubbles:true}));
 }
+function sync(b){
+	var f=b.closest('form'),a=on(b),p=plan(b),x=b.querySelector('.tasg-abo-details');
+	if(x){x.hidden=!a;}
+	b.querySelectorAll('[data-plan]').forEach(function(e){e.hidden=e.getAttribute('data-plan')!==p;});
+	if(f){lock(f,a);swap(b,f);}
+}
 document.addEventListener('change',function(e){
 	var t=e.target,b=t&&t.closest?t.closest('.tasg-abo-toggle'):null;
-	if(!b){return;}
-	if(t.name==='tasg_abo_plan'){b.querySelectorAll('.tasg-abo-text').forEach(function(x){x.hidden=x.getAttribute('data-plan')!==t.value;});}
-	if(t.name==='tasg_abo_subscribe'){sync(b);}
+	if(b&&(t.name==='tasg_abo_plan'||t.name==='tasg_abo_subscribe')){sync(b);}
 });
 function all(){document.querySelectorAll('.tasg-abo-toggle').forEach(sync);}
 document.addEventListener('DOMContentLoaded',all);window.addEventListener('pageshow',all);
