@@ -242,7 +242,7 @@ JS;
 			. '.tasg-abo-panel-qty{margin-top:8px;font-size:12.5px;font-weight:700}'
 			. '.tasg-abo-qty-locked{opacity:.45;filter:grayscale(1);pointer-events:none}'
 			. '.tasg-abo-panel-test{display:block;margin-top:8px;font-size:12px;opacity:.85}'
-			. '.tasg-abo-main-price{font-weight:800}'
+			. '.tasg-abo-main-price,.tasg-abo-main-price .amount,.tasg-abo-main-price bdi{font-weight:800!important;color:#101010!important}'
 			. '@media (forced-colors:active){' . $seg . '-box{border-color:ButtonText}' . $seg . ' input:checked+.tasg-abo-seg-box{border-width:4px}' . $seg . ' input:focus-visible+.tasg-abo-seg-box{outline-color:Highlight}}'
 			. '@media (prefers-reduced-motion:reduce){' . $seg . '-box{transition:none}}'
 			. '</style>';
@@ -318,11 +318,9 @@ JS;
 		foreach ( $plans as $id => $plan ) {
 			$values = $this->values( $product, $plan );
 			$hidden = (int) $id === $default_id ? '' : ' hidden';
-			$period = $plan->period_label();
-			$period = mb_strtolower( mb_substr( $period, 0, 1 ) ) . mb_substr( $period, 1 );
 
-			/* translators: %s: how often it is delivered, for example "every 45 days" */
-			echo '<span class="tasg-abo-seg-name" data-plan="' . esc_attr( (string) $id ) . '"' . $hidden . '>' . esc_html( sprintf( __( 'Subscription %s', 'tasg-abo' ), $period ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			/* translators: %s: the delivery interval, for example "45 days" */
+			echo '<span class="tasg-abo-seg-name" data-plan="' . esc_attr( (string) $id ) . '"' . $hidden . '>' . esc_html( sprintf( __( 'Subscription every %s', 'tasg-abo' ), $plan->period_label() ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '<span class="tasg-abo-seg-price" data-plan="' . esc_attr( (string) $id ) . '"' . $hidden . '>' . esc_html( $values['price'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 			if ( $values['_saving'] > 0 ) {
