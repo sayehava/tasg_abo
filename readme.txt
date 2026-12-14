@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.19.0
+Stable tag: 0.19.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,9 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.19.1 =
+* Product page: the toggle says "Subscription every 80 days", and the big subscription price next to the cart button has the same dark colour as the one time price.
 
 = 0.19.0 =
 * Product page: the "Subscribe and save" checkbox is now a toggle "One-time purchase | Subscription every N days", each with its price, the subscription with the saving. Real radio buttons underneath: keyboard (arrow keys), screen readers and Windows high contrast work, and it looks the same in every browser (no system checkbox, no color-mix()).
