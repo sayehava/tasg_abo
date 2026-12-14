@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.19.4
+Stable tag: 0.20.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,10 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.20.0 =
+* New placeholder {year_saving} for the subscription price line: what a customer saves in the first year compared with buying one time (saving per order times the orders of the first 12 months, counted with the renewal date maths of the plan).
+* The default line is now "With a subscription: {year_saving} saved in the first year / {day_price} a day · {unit_price}" instead of the price per capsule. {piece_price} still works in a custom line.
 
 = 0.19.4 =
 * Product page: the hidden quantity now also hides with the theme layout, whose rule for the quantity column was stronger.
