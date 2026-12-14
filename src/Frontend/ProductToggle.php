@@ -1,7 +1,7 @@
 <?php
 /**
- * "Subscribe and save" controls on the product page: a checkbox and a plan
- * choice on one line, with a short text below that follows the chosen plan.
+ * Purchase choice on the product page: a toggle "One-time purchase | Subscription",
+ * with the plan details below it while the subscription is chosen.
  *
  * The text can be changed in the settings (or per product) and may use these
  * placeholders, which are calculated from the actual price:
@@ -74,7 +74,7 @@ document.addEventListener('change',function(e){
 	if(b&&(t.name==='tasg_abo_plan'||t.name==='tasg_abo_subscribe')){sync(b);}
 });
 function all(){document.querySelectorAll('.tasg-abo-toggle').forEach(sync);}
-document.addEventListener('DOMContentLoaded',all);window.addEventListener('pageshow',all);
+all();document.addEventListener('DOMContentLoaded',all);window.addEventListener('pageshow',all);
 })();
 JS;
 
@@ -140,9 +140,9 @@ JS;
 		}
 
 		if ( '' === $template ) {
-			$template = $values['_saving'] > 0
-				? __( 'You save {saving} ({saving_percent}) per order. Only this product stays in your cart.', 'tasg-abo' )
-				: __( 'Only this product stays in your cart.', 'tasg-abo' );
+			// The saving is already part of the toggle. A subscription cannot share the
+			// cart with other items (SingleItemRule), which is what customers need to know.
+			$template = __( 'Subscriptions are ordered separately from other items.', 'tasg-abo' );
 		}
 
 		foreach ( self::KEYS as $key ) {
@@ -231,7 +231,7 @@ JS;
 			. $seg . '-name{font-weight:700;font-size:13.5px}'
 			. $seg . '-price{font-weight:800;font-size:15px}'
 			. $seg . '-save{font-weight:600;font-size:12px}'
-			. '.tasg-abo-panel .tasg-abo-seg-price [hidden],.tasg-abo-panel .tasg-abo-seg-save[hidden],.tasg-abo-details[hidden]{display:none!important}'
+			. '.tasg-abo-panel [data-plan][hidden],.tasg-abo-details[hidden]{display:none!important}'
 			. '.tasg-abo-details{margin-top:10px}'
 			. '.tasg-abo-panel select{width:auto!important;max-width:100%;height:auto!important;min-height:0!important;margin:0 0 4px!important;padding:6px 26px 6px 10px!important;font-size:13px!important;line-height:1.3!important;background-color:' . $soft . '!important;border:1px solid ' . $line . '!important;border-radius:6px!important}'
 			. '.tasg-abo-panel select option{color:#222!important;background:#fff}'
@@ -295,43 +295,70 @@ JS;
 		$title      = AboLabel::text( $product );
 
 		$this->css();
-		echo '<div class="tasg-abo-toggle tasg-abo-panel" style="--tasg-abo-bg:' . esc_attr( Settings::abo_label_bg() ) . ';--tasg-abo-fg:' . esc_attr( Settings::abo_label_fg() ) . '">';
+		$swap = array();
+		foreach ( array_keys( $plans ) as $id ) {
+			$swap[ $id ] = $this->swap_values( $product, Pricing::subscriber_price( $product, (int) $id ) );
+		}
+
+		echo '<div class="tasg-abo-toggle tasg-abo-panel" data-tasg-abo-swap="' . esc_attr( (string) wp_json_encode( $swap ) ) . '" style="--tasg-abo-bg:' . esc_attr( Settings::abo_label_bg() ) . ';--tasg-abo-fg:' . esc_attr( Settings::abo_label_fg() ) . '">';
 
 		if ( '' !== $title ) {
 			echo '<div class="tasg-abo-panel-title">' . esc_html( $title ) . '</div>';
 		}
 
-		echo '<div class="tasg-abo-panel-row">';
-		echo '<label><input type="checkbox" name="tasg_abo_subscribe" value="1"> <strong>' . esc_html__( 'Subscribe and save', 'tasg-abo' ) . '</strong></label>';
+		$money = static function ( float $value ): string {
+			return html_entity_decode( wp_strip_all_tags( wc_price( $value ) ), ENT_QUOTES, 'UTF-8' );
+		};
 
-		$names = array();
+		echo '<fieldset class="tasg-abo-choice"><legend class="tasg-abo-sr">' . esc_html__( 'How would you like to buy?', 'tasg-abo' ) . '</legend>';
+		echo '<label class="tasg-abo-seg"><input type="radio" name="tasg_abo_subscribe" value="" checked><span class="tasg-abo-seg-box"><span class="tasg-abo-seg-check" aria-hidden="true"></span>';
+		echo '<span class="tasg-abo-seg-name">' . esc_html__( 'One-time purchase', 'tasg-abo' ) . '</span><span class="tasg-abo-seg-price">' . esc_html( $money( (float) wc_get_price_to_display( $product ) ) ) . '</span></span></label>';
+		echo '<label class="tasg-abo-seg"><input type="radio" name="tasg_abo_subscribe" value="1"><span class="tasg-abo-seg-box"><span class="tasg-abo-seg-check" aria-hidden="true"></span>';
+
 		foreach ( $plans as $id => $plan ) {
-			$price        = html_entity_decode( wp_strip_all_tags( wc_price( Pricing::subscriber_price( $product, (int) $id ) ) ), ENT_QUOTES, 'UTF-8' );
-			$label        = $plan->display_name();
-			$names[ $id ] = ( '' !== $label ? $label . ' (' . $plan->period_label() . ')' : $plan->period_label() ) . ': ' . $price;
+			$values = $this->values( $product, $plan );
+			$hidden = (int) $id === $default_id ? '' : ' hidden';
+			$period = $plan->period_label();
+			$period = mb_strtolower( mb_substr( $period, 0, 1 ) ) . mb_substr( $period, 1 );
+
+			/* translators: %s: how often it is delivered, for example "every 45 days" */
+			echo '<span class="tasg-abo-seg-name" data-plan="' . esc_attr( (string) $id ) . '"' . $hidden . '>' . esc_html( sprintf( __( 'Subscription %s', 'tasg-abo' ), $period ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<span class="tasg-abo-seg-price" data-plan="' . esc_attr( (string) $id ) . '"' . $hidden . '>' . esc_html( $values['price'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+			if ( $values['_saving'] > 0 ) {
+				/* translators: %s: the saving per order, for example "5,49 €" */
+				echo '<span class="tasg-abo-seg-save" data-plan="' . esc_attr( (string) $id ) . '"' . $hidden . '>' . esc_html( sprintf( __( 'You save %s', 'tasg-abo' ), $values['saving'] ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			}
 		}
 
-		// One plan needs no choice: its name is shown and the plan is sent along hidden.
+		echo '</span></label></fieldset>';
+
+		// One plan needs no choice: it is sent along hidden. Several plans get a list.
 		if ( 1 === count( $plans ) ) {
-			echo '<span class="tasg-abo-panel-plan">' . esc_html( (string) reset( $names ) ) . '</span>';
 			echo '<input type="hidden" name="tasg_abo_plan" value="' . esc_attr( (string) $default_id ) . '">';
-		} else {
+		}
+
+		echo '<div class="tasg-abo-details">';
+
+		if ( count( $plans ) > 1 ) {
 			echo '<select name="tasg_abo_plan" aria-label="' . esc_attr__( 'Plan', 'tasg-abo' ) . '">';
-			foreach ( $names as $id => $name ) {
+			foreach ( $plans as $id => $plan ) {
+				$label = $plan->display_name();
+				$name  = ( '' !== $label ? $label . ' (' . $plan->period_label() . ')' : $plan->period_label() ) . ': ' . $money( Pricing::subscriber_price( $product, (int) $id ) );
 				echo '<option value="' . esc_attr( (string) $id ) . '"' . selected( (int) $id === $default_id, true, false ) . '>' . esc_html( $name ) . '</option>';
 			}
 			echo '</select>';
 		}
-		echo '</div>';
-
-		echo '<div class="tasg-abo-panel-qty" hidden>' . esc_html__( 'A subscription is always for one piece per delivery.', 'tasg-abo' ) . '</div>';
-
-		if ( Settings::admin_only() ) {
-			echo '<small class="tasg-abo-panel-test">' . esc_html__( 'Test phase: only shop managers can see this option.', 'tasg-abo' ) . '</small>';
-		}
 
 		foreach ( $plans as $id => $plan ) {
 			echo '<div class="tasg-abo-text" data-plan="' . esc_attr( (string) $id ) . '"' . ( (int) $id === $default_id ? '' : ' hidden' ) . '><div>' . $this->text( $product, $plan ) . '</div>' . $this->unit_line( $product, (int) $id ) . $this->term_note( $plan ) . $this->shipping_note( $plan ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+
+		echo '<div class="tasg-abo-panel-qty">' . esc_html__( 'A subscription is always for one piece per delivery.', 'tasg-abo' ) . '</div>';
+		echo '</div>';
+
+		if ( Settings::admin_only() ) {
+			echo '<small class="tasg-abo-panel-test">' . esc_html__( 'Test phase: only shop managers can see this option.', 'tasg-abo' ) . '</small>';
 		}
 
 		echo '</div>';
