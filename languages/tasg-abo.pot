@@ -1929,3 +1929,25 @@ msgstr ""
 #. translators: %s: the subscription price, for example "49,41 €" or "from 49,41 €"
 msgid "With a subscription: %s"
 msgstr ""
+
+#: src/Frontend/ProductToggle.php
+msgid "How would you like to buy?"
+msgstr ""
+
+#: src/Frontend/ProductToggle.php
+msgid "One-time purchase"
+msgstr ""
+
+#. translators: %s: how often it is delivered, for example "every 45 days"
+#: src/Frontend/ProductToggle.php
+msgid "Subscription %s"
+msgstr ""
+
+#. translators: %s: the saving per order, for example "5,49 €"
+#: src/Frontend/ProductToggle.php
+msgid "You save %s"
+msgstr ""
+
+#: src/Frontend/ProductToggle.php
+msgid "Subscriptions are ordered separately from other items."
+msgstr ""
