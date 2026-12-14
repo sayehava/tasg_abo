@@ -41,12 +41,13 @@ function plan(b){var p=b.querySelector('[name="tasg_abo_plan"]');return p?p.valu
 function swap(b,f){
 	var d=null;
 	try{d=JSON.parse(b.getAttribute('data-tasg-abo-swap')||'{}')[plan(b)]||null;}catch(e){}
-	var a=on(b)&&d;
+	var a=on(b)&&d,o=f.tasgAboOrig=f.tasgAboOrig||{};
+	// The one time values are kept on the form: Germanized may replace the unit price element.
 	[['.my-atc-price .price','price'],['.my-atc-gz .price-unit','unit'],['.wc-cost-per-day .ppday','day']].forEach(function(t){
 		var el=f.querySelector(t[0]);
 		if(!el){return;}
-		if(el.tasgAboOrig===undefined){el.tasgAboOrig=el.innerHTML;}
-		var v=a&&d[t[1]]?d[t[1]]:el.tasgAboOrig;
+		if(!(t[1] in o)){if(a){return;}o[t[1]]=el.innerHTML;}
+		var v=a&&d[t[1]]?d[t[1]]:o[t[1]];
 		if(el.innerHTML!==v){el.innerHTML=v;}
 	});
 }
@@ -242,6 +243,7 @@ JS;
 			. '.tasg-abo-panel-qty{margin-top:8px;font-size:12.5px;font-weight:700}'
 			. '.tasg-abo-qty-locked{opacity:.45;filter:grayscale(1);pointer-events:none}'
 			. '.tasg-abo-panel-test{display:block;margin-top:8px;font-size:12px;opacity:.85}'
+			. '.my-atc-gz .price-unit del{margin-right:6px;color:#888}.my-atc-gz .price-unit ins{background:none;text-decoration:none}'
 			. '.tasg-abo-main-price,.tasg-abo-main-price .amount,.tasg-abo-main-price bdi{font-weight:800!important;color:#101010!important}'
 			. '@media (forced-colors:active){' . $seg . '-box{border-color:ButtonText}' . $seg . ' input:checked+.tasg-abo-seg-box{border-width:4px}' . $seg . ' input:focus-visible+.tasg-abo-seg-box{outline-color:Highlight}}'
 			. '@media (prefers-reduced-motion:reduce){' . $seg . '-box{transition:none}}'
