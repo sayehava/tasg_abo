@@ -1951,3 +1951,15 @@ msgstr "Sie sparen %s"
 #: src/Frontend/ProductToggle.php
 msgid "Subscriptions are ordered separately from other items."
 msgstr "Abos werden getrennt von anderen Artikeln bestellt."
+
+#: src/Settings.php
+msgid "With a subscription: {year_saving} saved in the first year / {day_price} a day · {unit_price}"
+msgstr "Im Abo: {year_saving} Ersparnis im ersten Jahr / {day_price} am Tag · {unit_price}"
+
+#: src/Admin/SettingsPage.php
+msgid "Subscription price line"
+msgstr "Zeile mit Abo-Preisen"
+
+#: src/Admin/SettingsPage.php
+msgid "A short line in the green subscription box of the shop and the front page, and in the subscribe panel of the product page. {year_saving} is what a customer saves in the first year compared with buying one time: the saving per order times the orders of the first 12 months (first order plus renewals of the plan). {piece_price} is the subscription price of one piece (from \"Pieces per pack\" on the product, else from the number at the start of the loop text, for example \"180 Kapseln\"), {day_price} the subscription price per day (from the field \"Reicht für (Tage)\"), {unit_price} the subscription price per unit from the Germanized product units, for example \"392,14 € / kg\". Parts are separated by \"·\" or \" / \", a part without a value is left out. Leave empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo)."
+msgstr "Eine kurze Zeile im grünen Abo-Kasten in Shop und Startseite und im Abo-Kasten der Produktseite. {year_saving} ist die Ersparnis im ersten Jahr gegenüber dem Einmalkauf: die Ersparnis pro Bestellung mal die Bestellungen der ersten 12 Monate (erste Bestellung plus Verlängerungen des Plans). {piece_price} ist der Abo-Preis für ein Stück (aus \"Stück pro Packung\" am Produkt, sonst aus der Zahl am Anfang des Loop-Textes, zum Beispiel \"180 Kapseln\"), {day_price} der Abo-Preis pro Tag (aus dem Feld \"Reicht für (Tage)\"), {unit_price} der Abo-Preis pro Einheit aus den Germanized-Produkteinheiten, zum Beispiel \"392,14 € / kg\". Teile werden mit \"·\" oder \" / \" getrennt, ein Teil ohne Wert entfällt. Leer lassen für den Standardtext. Mit WPML übersetzen Sie ihn unter WPML > String Translation (Kontext Tasg Abo)."
