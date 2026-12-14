@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.18.1
+Stable tag: 0.19.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,12 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.19.0 =
+* Product page: the "Subscribe and save" checkbox is now a toggle "One-time purchase | Subscription every N days", each with its price, the subscription with the saving. Real radio buttons underneath: keyboard (arrow keys), screen readers and Windows high contrast work, and it looks the same in every browser (no system checkbox, no color-mix()).
+* Product page: the big price, the price per kg and the price per day next to the cart button switch to the subscription values while the subscription is chosen.
+* Product page: plan details (plan list, text, minimum term, free shipping, one piece note) only show while the subscription is chosen.
+* Default panel text is now "Subscriptions are ordered separately from other items." instead of "Only this product stays in your cart.".
 
 = 0.18.1 =
 * Shop and front page: the saving in the green box is in brackets, "84,92 € (-15 %)".
