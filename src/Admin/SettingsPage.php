@@ -109,12 +109,12 @@ final class SettingsPage {
 	}
 
 	/**
-	 * The line with the subscription price per piece and per unit.
+	 * The line with the saving in the first year and the subscription price per day and per unit.
 	 */
 	private function render_unit_line_row(): void {
-		echo '<tr><th scope="row"><label for="tasg_unit_line">' . esc_html__( 'Subscription price per piece', 'tasg-abo' ) . '</label></th><td>';
-		echo '<input id="tasg_unit_line" class="large-text" name="' . esc_attr( Settings::ABO_UNIT_LINE ) . '" value="' . esc_attr( Settings::abo_unit_line_raw() ) . '" placeholder="' . esc_attr__( 'With a subscription: {piece_price} per capsule / {day_price} a day · {unit_price}', 'tasg-abo' ) . '">';
-		echo '<p class="description">' . esc_html__( 'A short line in the shop under the cost per day and in the subscribe panel of the product page. {piece_price} is the subscription price of one piece (from "Pieces per pack" on the product, else from the number at the start of the loop text, for example "180 Kapseln"), {day_price} the subscription price per day (from the field "Reicht für (Tage)"), {unit_price} the subscription price per unit from the Germanized product units, for example "392,14 € / kg". Parts are separated by "·" or " / ", a part without a value is left out. Leave empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo).', 'tasg-abo' ) . '</p></td></tr>';
+		echo '<tr><th scope="row"><label for="tasg_unit_line">' . esc_html__( 'Subscription price line', 'tasg-abo' ) . '</label></th><td>';
+		echo '<input id="tasg_unit_line" class="large-text" name="' . esc_attr( Settings::ABO_UNIT_LINE ) . '" value="' . esc_attr( Settings::abo_unit_line_raw() ) . '" placeholder="' . esc_attr__( 'With a subscription: {year_saving} saved in the first year / {day_price} a day · {unit_price}', 'tasg-abo' ) . '">';
+		echo '<p class="description">' . esc_html__( 'A short line in the green subscription box of the shop and the front page, and in the subscribe panel of the product page. {year_saving} is what a customer saves in the first year compared with buying one time: the saving per order times the orders of the first 12 months (first order plus renewals of the plan). {piece_price} is the subscription price of one piece (from "Pieces per pack" on the product, else from the number at the start of the loop text, for example "180 Kapseln"), {day_price} the subscription price per day (from the field "Reicht für (Tage)"), {unit_price} the subscription price per unit from the Germanized product units, for example "392,14 € / kg". Parts are separated by "·" or " / ", a part without a value is left out. Leave empty for the default. With WPML, translate it in WPML > String Translation (context Tasg Abo).', 'tasg-abo' ) . '</p></td></tr>';
 	}
 
 	public function sanitize_color( $value ): string {
