@@ -1938,9 +1938,9 @@ msgstr ""
 msgid "One-time purchase"
 msgstr ""
 
-#. translators: %s: how often it is delivered, for example "every 45 days"
+#. translators: %s: the delivery interval, for example "45 days"
 #: src/Frontend/ProductToggle.php
-msgid "Subscription %s"
+msgid "Subscription every %s"
 msgstr ""
 
 #. translators: %s: the saving per order, for example "5,49 €"
