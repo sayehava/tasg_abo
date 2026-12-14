@@ -243,7 +243,7 @@ JS;
 			. '.tasg-abo-panel-note{display:inline-block;margin:8px 6px 0 0;padding:3px 10px;border-radius:999px;background:' . $soft . ';font-weight:700;font-size:12.5px}'
 			. '.tasg-abo-panel-unit{margin-top:6px;font-weight:700;font-size:13px}'
 			. '.tasg-abo-panel-qty{margin-top:8px;font-size:12.5px;font-weight:700}'
-			. '.tasg-abo-qty-locked{display:none!important}'
+			. 'form.cart .tasg-abo-qty-locked,form.cart.my-atc-form .my-atc-qty.tasg-abo-qty-locked{display:none!important}'
 			. '.tasg-abo-panel-test{display:block;margin-top:8px;font-size:12px;opacity:.85}'
 			. '.my-atc-gz .price-unit del{margin-right:6px;color:#888}.my-atc-gz .price-unit ins{background:none;text-decoration:none}'
 			. '.tasg-abo-main-price,.tasg-abo-main-price .amount,.tasg-abo-main-price bdi{font-weight:800!important;color:#101010!important}'
