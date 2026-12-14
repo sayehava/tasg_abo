@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.16.1
+Stable tag: 0.17.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,9 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.17.0 =
+* Shop and front page: a bold line "With a subscription: 49,41 €" right under the price, with the small line of prices per capsule, per day and per kg under it. Both now sit above the cost per day line of the theme.
 
 = 0.16.1 =
 * Product page: the minimum term note says that the subscription can be cancelled any time after it.
