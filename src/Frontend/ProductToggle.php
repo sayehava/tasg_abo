@@ -174,8 +174,8 @@ JS;
 	/**
 	 * Subscription price per piece and per unit for one plan, empty without the data.
 	 */
-	private function unit_line( \WC_Product $product, int $plan_id ): string {
-		$line = AboUnitPrices::line( $product, Pricing::subscriber_price( $product, $plan_id ) );
+	private function unit_line( \WC_Product $product, int $plan_id, ?Plan $plan = null ): string {
+		$line = AboUnitPrices::line( $product, Pricing::subscriber_price( $product, $plan_id ), false, $plan );
 
 		return '' !== $line ? '<div class="tasg-abo-panel-unit">' . esc_html( $line ) . '</div>' : '';
 	}
@@ -353,7 +353,7 @@ JS;
 		}
 
 		foreach ( $plans as $id => $plan ) {
-			echo '<div class="tasg-abo-text" data-plan="' . esc_attr( (string) $id ) . '"' . ( (int) $id === $default_id ? '' : ' hidden' ) . '><div>' . $this->text( $product, $plan ) . '</div>' . $this->unit_line( $product, (int) $id ) . $this->term_note( $plan ) . $this->shipping_note( $plan ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<div class="tasg-abo-text" data-plan="' . esc_attr( (string) $id ) . '"' . ( (int) $id === $default_id ? '' : ' hidden' ) . '><div>' . $this->text( $product, $plan ) . '</div>' . $this->unit_line( $product, (int) $id, $plan ) . $this->term_note( $plan ) . $this->shipping_note( $plan ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 
 		echo '<div class="tasg-abo-panel-qty">' . esc_html__( 'A subscription is always for one piece per delivery.', 'tasg-abo' ) . '</div>';
