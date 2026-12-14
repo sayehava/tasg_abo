@@ -1929,3 +1929,25 @@ msgstr "Ein Abo gilt immer für ein Stück pro Lieferung."
 #. translators: %s: the subscription price, for example "49,41 €" or "from 49,41 €"
 msgid "With a subscription: %s"
 msgstr "Im Abo: %s"
+
+#: src/Frontend/ProductToggle.php
+msgid "How would you like to buy?"
+msgstr "Wie möchten Sie kaufen?"
+
+#: src/Frontend/ProductToggle.php
+msgid "One-time purchase"
+msgstr "Einmalkauf"
+
+#. translators: %s: how often it is delivered, for example "every 45 days"
+#: src/Frontend/ProductToggle.php
+msgid "Subscription %s"
+msgstr "Abo %s"
+
+#. translators: %s: the saving per order, for example "5,49 €"
+#: src/Frontend/ProductToggle.php
+msgid "You save %s"
+msgstr "Sie sparen %s"
+
+#: src/Frontend/ProductToggle.php
+msgid "Subscriptions are ordered separately from other items."
+msgstr "Abos werden getrennt von anderen Artikeln bestellt."
