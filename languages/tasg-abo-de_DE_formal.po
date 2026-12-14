@@ -1924,3 +1924,8 @@ msgstr "Anzahl der Kapseln (oder anderer Stücke) in einer Packung, für den Abo
 #: src/Frontend/ProductToggle.php
 msgid "A subscription is always for one piece per delivery."
 msgstr "Ein Abo gilt immer für ein Stück pro Lieferung."
+
+#: src/Frontend/AboUnitPrices.php
+#. translators: %s: the subscription price, for example "49,41 €" or "from 49,41 €"
+msgid "With a subscription: %s"
+msgstr "Im Abo: %s"
