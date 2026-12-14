@@ -28,8 +28,9 @@ final class ProductToggle {
 	/**
 	 * Front end behaviour of the panel. With "Subscription" chosen:
 	 * - the details of the plan show (plan choice, text, minimum term),
-	 * - the quantity of the same form is 1, read only and greyed out (with the theme's
-	 *   +/- buttons); "One-time purchase" brings back the number the customer had,
+	 * - the quantity of the same form is 1, read only and hidden (with the theme's
+	 *   +/- buttons, still in the form, so 1 is sent); "One-time purchase" shows it again
+	 *   with the number the customer had,
 	 * - the big price, the price per kg and the price per day next to the cart button
 	 *   show the subscription values of the chosen plan (data-tasg-abo-swap), and the
 	 *   one time values come back with "One-time purchase".
@@ -54,7 +55,8 @@ function swap(b,f){
 function lock(f,yes){
 	var q=f.querySelector('input.qty,input[name="quantity"]');
 	if(!q){return;}
-	var w=q.closest('.quantity')||q;
+	// The whole quantity column of the theme is hidden; the field stays in the form and sends 1.
+	var w=q.closest('.my-atc-qty')||q.closest('.quantity')||q;
 	if(yes){
 		if(!q.hasAttribute('data-tasg-abo-qty')){q.setAttribute('data-tasg-abo-qty',q.value);}
 		q.value='1';q.readOnly=true;q.setAttribute('aria-disabled','true');w.classList.add('tasg-abo-qty-locked');
@@ -241,7 +243,7 @@ JS;
 			. '.tasg-abo-panel-note{display:inline-block;margin:8px 6px 0 0;padding:3px 10px;border-radius:999px;background:' . $soft . ';font-weight:700;font-size:12.5px}'
 			. '.tasg-abo-panel-unit{margin-top:6px;font-weight:700;font-size:13px}'
 			. '.tasg-abo-panel-qty{margin-top:8px;font-size:12.5px;font-weight:700}'
-			. '.tasg-abo-qty-locked{opacity:.45;filter:grayscale(1);pointer-events:none}'
+			. '.tasg-abo-qty-locked{display:none!important}'
 			. '.tasg-abo-panel-test{display:block;margin-top:8px;font-size:12px;opacity:.85}'
 			. '.my-atc-gz .price-unit del{margin-right:6px;color:#888}.my-atc-gz .price-unit ins{background:none;text-decoration:none}'
 			. '.tasg-abo-main-price,.tasg-abo-main-price .amount,.tasg-abo-main-price bdi{font-weight:800!important;color:#101010!important}'
