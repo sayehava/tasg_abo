@@ -248,6 +248,41 @@ JS;
 			. '</style>';
 	}
 
+	/**
+	 * What the price area next to the cart button shows with this subscription price:
+	 * the big price, the price per unit in Germanized's own format and the price per day
+	 * for the theme's "Reicht für" line. Empty values leave the one time value in place.
+	 *
+	 * @return array<string,string>
+	 */
+	private function swap_values( \WC_Product $product, float $price ): array {
+		$values = array(
+			'price' => '<span class="tasg-abo-main-price">' . wc_price( $price ) . '</span>',
+			'unit'  => '',
+			'day'   => '',
+		);
+
+		$gzd = function_exists( 'wc_gzd_get_product' ) && function_exists( 'wc_gzd_format_unit_price' ) ? wc_gzd_get_product( $product ) : null;
+
+		if ( is_object( $gzd ) && is_callable( array( $gzd, 'get_unit_product' ) ) && is_callable( array( $gzd, 'get_unit_html' ) ) && is_callable( array( $gzd, 'get_unit_base_html' ) ) ) {
+			$amount = (float) $gzd->get_unit_product();
+			$base   = (float) $gzd->get_unit_base();
+			$base   = $base > 0 ? $base : 1.0;
+
+			if ( $amount > 0 ) {
+				$values['unit'] = wc_gzd_format_unit_price( wc_price( $price / $amount * $base ), $gzd->get_unit_html(), $gzd->get_unit_base_html() );
+			}
+		}
+
+		$days = absint( $product->get_meta( '_my_cost_per_day_days' ) );
+
+		if ( $days > 0 ) {
+			$values['day'] = ' ' . wc_price( $price / $days ) . ' ';
+		}
+
+		return $values;
+	}
+
 	public function render(): void {
 		global $product;
 
