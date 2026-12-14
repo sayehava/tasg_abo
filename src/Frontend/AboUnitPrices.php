@@ -4,8 +4,9 @@
  * "With a subscription: 0,55 € per capsule / 1,10 € a day · 392,14 € / kg".
  *
  * In the shop loop (and every product grid that uses the loop hooks, like the front
- * page) it comes right under the price, below a bold line with the subscription price
- * itself, and above the theme's cost per day line. On the product page it
+ * page) it comes right under the price, inside one green box with the subscription
+ * price and the saving ("With a subscription: 84,92 € · -15 %"), above the theme's
+ * cost per day line. The box uses the badge colours from the settings. On the product page it
  * sits inside the subscribe panel and follows the chosen plan (ProductToggle).
  *
  * Pieces per pack: product meta _tasg_abo_pieces, else the number at the start of the
@@ -39,7 +40,6 @@ final class AboUnitPrices {
 
 		$price = self::cheapest_price( $product );
 		$from  = self::prices_differ( $product );
-		$color = esc_attr( Settings::abo_label_bg() );
 
 		if ( $price <= 0 ) {
 			return;
@@ -50,15 +50,21 @@ final class AboUnitPrices {
 		$amount = $from ? sprintf( __( 'from %s', 'tasg-abo' ), $amount ) : $amount;
 		/* translators: %s: the subscription price, for example "49,41 €" or "from 49,41 €" */
 		$title = sprintf( __( 'With a subscription: %s', 'tasg-abo' ), $amount );
+		// The saving follows the price, like on the badge. The badge setting switches it off.
+		$percent = Settings::abo_label() ? AboLabel::percent( $product ) : '';
+		$title  .= '' !== $percent ? ' · ' . $percent : '';
 
-		echo '<div class="tasg-abo-price-line" style="margin:10px 0 0;text-align:center;font-size:16px;line-height:1.3;font-weight:800;color:' . $color . '">' . esc_html( $title ) . '</div>';
-
-		// The bold line above already says "With a subscription", so the small line drops its own lead in.
+		// The box already says "With a subscription", so the small line drops its own lead in.
 		$line = preg_replace( '/^[^:]{1,40}:\s*/u', '', self::line( $product, $price, $from ) );
 
+		echo '<div class="tasg-abo-price-box" style="display:block;box-sizing:border-box;max-width:100%;margin:10px auto 8px;padding:7px 10px;border-radius:6px;text-align:center;line-height:1.3;background-color:' . esc_attr( Settings::abo_label_bg() ) . ';color:' . esc_attr( Settings::abo_label_fg() ) . '">';
+		echo '<div class="tasg-abo-price-line" style="font-size:15px;font-weight:800">' . esc_html( str_replace( array( ' · ', ' %' ), array( "\u{00A0}· ", "\u{00A0}%" ), $title ) ) . '</div>';
+
 		if ( '' !== $line ) {
-			echo '<div class="tasg-abo-unit-line" style="margin:2px 0 8px;text-align:center;font-size:12px;line-height:1.35;font-weight:600;color:' . $color . '">' . esc_html( $line ) . '</div>';
+			echo '<div class="tasg-abo-unit-line" style="margin-top:2px;font-size:11.5px;font-weight:500;opacity:.92">' . esc_html( $line ) . '</div>';
 		}
+
+		echo '</div>';
 	}
 
 	/**
