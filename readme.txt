@@ -2,7 +2,7 @@
 Requires at least: 6.4
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.17.0
+Stable tag: 0.18.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,6 +44,9 @@ Customers tick "Subscribe and save" on a product page and choose an interval. Th
 5. Edit a product and enable the subscription fields on the General tab, then tick the plans it offers.
 
 == Changelog ==
+
+= 0.18.0 =
+* Shop and front page: the "Cheaper with a subscription" badge under the title is gone. The subscription price, the saving and the small line of prices per capsule, per day and per kg are now one green box under the price ("With a subscription: 84,92 € · -15 %"). The product page panel is unchanged.
 
 = 0.17.0 =
 * Shop and front page: a bold line "With a subscription: 49,41 €" right under the price, with the small line of prices per capsule, per day and per kg under it. Both now sit above the cost per day line of the theme.
